@@ -2,120 +2,112 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
 <title>Gate House Visitor Log</title>
 <style>
   :root{
-    color-scheme:light only;   /* stop Android/Fire Dark Theme flipping the page black */
-    --green:#2f6b35; --green-d:#244f29; --green-l:#e7f1e8;
-    --amber:#b8860b; --red:#b23b3b; --grey:#5b6660; --line:#d4dbd5; --bg:#f4f7f4;
+    color-scheme:light only;
+    --green:#2f6b35; --green-d:#1f4a24; --green-l:#e7f1e8;
+    --red:#b02a2a; --red-l:#fdecea; --amber:#8a5a00; --amber-l:#fff4d6;
+    --grey:#4f5a53; --line:#c9d2cb; --bg:#f4f7f4;
   }
-  html{background:#f4f7f4}
+  /* One size control for the whole app. Bigger on bigger screens, never small on a phone. */
+  html{background:var(--bg);font-size:clamp(20px, 1.2rem + 0.6vw, 26px)}
+  html.bigtext{font-size:clamp(24px, 1.45rem + 0.8vw, 32px)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#1d241f;font-size:18px;line-height:1.4}
-  header{background:var(--green);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
-  header .site{font-weight:700;font-size:20px}
-  header .copyr{font-weight:500;font-size:11px;opacity:.85;margin-top:2px;letter-spacing:.2px}
-  header .right{display:flex;align-items:center;gap:8px}
-  header .count{background:#fff;color:var(--green-d);border-radius:20px;padding:4px 14px;font-weight:700;font-size:16px}
-  header .cloud{font-size:13px;border-radius:20px;padding:4px 10px;font-weight:700}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#141a16;line-height:1.35}
+  .trial{background:#fff4d6;color:#6b4500;text-align:center;font-weight:700;font-size:.7rem;padding:6px 10px;border-bottom:2px solid #e9c46a}
+  header{background:var(--green);color:#fff;padding:.5rem .8rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;position:sticky;top:0;z-index:10}
+  header{flex-wrap:wrap}
+  header .site{font-weight:800;font-size:1rem;flex:1 1 auto;min-width:0}
+  header .right{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+  header .count{background:#fff;color:var(--green-d);border-radius:999px;padding:.2rem .7rem;font-weight:800;font-size:.8rem;white-space:nowrap}
+  header .aa{background:transparent;border:2px solid #fff;color:#fff;border-radius:10px;font-weight:800;font-size:.8rem;padding:.25rem .6rem;min-width:3.2rem}
+  main{max-width:900px;margin:0 auto;padding:.8rem .8rem 2rem}
+  h1{font-size:1.25rem;margin:.3rem 0 .2rem}
+  .step{color:var(--grey);font-weight:700;font-size:.8rem;margin-bottom:.6rem}
+  button{font-family:inherit;font-size:1rem;border:0;border-radius:14px;cursor:pointer}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:.8rem .9rem;margin-bottom:.8rem}
+  label.q{display:block;font-weight:800;margin:.8rem 0 .35rem}
+  label.q:first-child{margin-top:0}
+  .hint{font-size:.75rem;color:var(--grey);margin:-.15rem 0 .4rem}
+  input[type=text],input[type=tel],input[type=number]{width:100%;font-size:1rem;padding:.65rem .7rem;border:2px solid var(--line);border-radius:12px;background:#fff;color:#141a16}
+  input:focus{outline:3px solid #9fc5a3;border-color:var(--green)}
+  /* Name suggestions: sit IN the page under the box, never over it. Three at most. */
+  .sugg{margin-top:.35rem;display:none}
+  .sugg.show{display:block}
+  .sugg button{display:block;width:100%;text-align:left;background:var(--green-l);border:2px solid #b9d4bc;color:#141a16;padding:.55rem .7rem;margin-bottom:.35rem;border-radius:12px}
+  .sugg button b{font-size:1rem}
+  .sugg button span{display:block;font-size:.72rem;color:var(--grey)}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}
+  .chips button{background:#fff;border:2px solid var(--line);color:#141a16;padding:.75rem .5rem;font-weight:700;font-size:.9rem;line-height:1.15}
+  .chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .yn button{background:#fff;border:2px solid var(--line);color:#141a16;padding:.8rem;font-weight:800}
+  .yn button.yes{background:var(--green);border-color:var(--green);color:#fff}
+  .yn button.no{background:#56605a;border-color:#56605a;color:#fff}
+  .sub{display:none;margin-top:.5rem}
+  .sub.show{display:block}
+  .stop{display:none;background:var(--red-l);border:3px solid var(--red);color:var(--red);border-radius:14px;padding:.7rem .8rem;margin:.6rem 0;font-weight:700}
+  .stop.show{display:block}
+  .stop .big{font-size:1.15rem;font-weight:900;display:block;margin-bottom:.2rem}
+  .stop a{color:var(--red)}
+  .note{background:var(--amber-l);border:2px solid #e9c46a;color:var(--amber);border-radius:12px;padding:.55rem .7rem;font-size:.8rem;font-weight:700;margin-top:.5rem}
+  .nav{display:grid;grid-template-columns:1fr 2fr;gap:.6rem;margin-top:.6rem}
+  .btn{padding:1rem;font-weight:800}
+  .btn.go{background:var(--green);color:#fff}
+  .btn.go:disabled{opacity:.45}
+  .btn.back{background:#fff;color:var(--green-d);border:2px solid var(--green)}
+  .rules{margin:0;padding:0;list-style:none}
+  .rules li{padding:.45rem 0;border-bottom:1px solid #e3e8e4;display:flex;gap:.5rem}
+  .rules li:before{content:"\2713";color:var(--green);font-weight:900}
+  .ack{display:flex;gap:.7rem;align-items:center;background:var(--green-l);border-radius:12px;padding:.7rem;margin-top:.7rem;font-weight:800;color:var(--green-d)}
+  .ack input{width:1.6rem;height:1.6rem;flex:0 0 auto}
+  .sigwrap{border:2px dashed var(--line);border-radius:12px;background:#fff}
+  canvas#sig{width:100%;height:9rem;display:block;touch-action:none}
+  .linkbtn{background:none;color:var(--green-d);text-decoration:underline;padding:.4rem 0;font-size:.8rem;font-weight:700}
+  /* Home */
+  .hello{text-align:center;font-weight:800;color:var(--green-d);font-size:1.1rem;margin:.5rem 0 1rem}
+  .home{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .home button{padding:2.6rem .5rem;font-size:1.7rem;font-weight:900;color:#fff;border-radius:22px;line-height:1.1}
+  .home .in{background:var(--green)} .home .out{background:var(--red)}
+  .home small{display:block;font-size:.75rem;font-weight:700;opacity:.9;margin-top:.4rem}
+  @media (orientation:landscape) and (min-height:500px){ .home button{padding:4.5rem .5rem;font-size:2.2rem} }
+  @media (max-width:520px){ .home{grid-template-columns:1fr} .home button{padding:1.8rem .5rem} }
+  .help{margin-top:1rem;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:.7rem .9rem;font-size:.9rem}
+  .help b{color:var(--green-d)}
+  .help a{color:#141a16;text-decoration:none;font-weight:700}
+  .staff{display:block;margin:1rem auto 0;background:none;color:var(--grey);font-size:.7rem;font-weight:700}
+  /* Sign out list */
+  .who{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+  .who .n{font-weight:900;font-size:1.1rem}
+  .who .m{font-size:.75rem;color:var(--grey)}
+  .who button{background:var(--red);color:#fff;font-weight:900;padding:.9rem 1rem;white-space:nowrap}
+  .who button.armed{background:#7a1a1a}
+  .empty{text-align:center;color:var(--grey);padding:2rem .5rem}
+  /* Staff */
+  table{width:100%;border-collapse:collapse;font-size:.7rem}
+  th,td{text-align:left;padding:.35rem .3rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--green-l)}
+  .pill{display:inline-block;border-radius:999px;padding:.05rem .45rem;font-weight:800;font-size:.62rem}
+  .pill.on{background:var(--green-l);color:var(--green-d)} .pill.auto{background:#eef0ff;color:#2b3a8c} .pill.flag{background:var(--red-l);color:var(--red)}
+  .langq{text-align:center;font-weight:900;font-size:1.05rem;color:var(--green-d);margin:.2rem 0 .5rem}
+  .langs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:0 0 1rem}
+  .langs button{background:#fff;border:3px solid var(--line);color:#141a16;padding:1.1rem .5rem;font-weight:900;font-size:1.3rem}
+  .langs button.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+  .dym{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:1rem}
+  .dymin{background:#fff;border-radius:18px;padding:1rem;max-width:640px;width:100%}
+  .dymin button{display:block;width:100%;text-align:left;padding:.9rem 1rem;margin-top:.5rem;font-weight:800;border-radius:14px}
+  .dymin .pick{background:var(--green-l);border:2px solid #b9d4bc;color:#141a16}
+  .dymin .keep{background:#fff;border:2px solid var(--line);color:var(--grey)}
+  .bigbtn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;margin:0 0 1rem;background:#fff;border:3px solid var(--green);color:var(--green-d);padding:.9rem .5rem;font-weight:900;font-size:1.15rem;border-radius:14px}
+  .bigbtn .aa1{font-size:.9rem} .bigbtn .aa2{font-size:1.7rem;margin-left:-.4rem;margin-right:.2rem}
+  header .copyr{font-weight:500;font-size:.5rem;opacity:.85;margin-top:2px}
+  header .cloud{font-size:.6rem;border-radius:999px;padding:.2rem .6rem;font-weight:800;white-space:nowrap}
   .cloud.on{background:#d7ecd9;color:var(--green-d)} .cloud.off{background:#fbe3df;color:var(--red)} .cloud.idle{background:#eee;color:#666}
-  main{max-width:900px;margin:0 auto;padding:16px 14px 40px}
-  h2{font-size:20px;margin:6px 2px 12px}
-  .muted{color:var(--grey)}
-  button{font-family:inherit;font-size:18px;border:0;border-radius:12px;padding:16px 18px;cursor:pointer}
-  .btn-primary{background:var(--green);color:#fff;width:100%;font-weight:700}
-  .btn-primary:active{background:var(--green-d)}
-  .btn-out{background:var(--amber);color:#fff;font-weight:700;padding:12px 18px;border-radius:10px}
-  .btn-ghost{background:#fff;color:var(--green-d);border:2px solid var(--green);font-weight:700}
-  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
-  .btn-row button{flex:1;min-width:140px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-  .visitor-card{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .visitor-card .name{font-weight:700;font-size:19px}
-  .visitor-card .meta{font-size:15px;color:var(--grey)}
-  label{display:block;font-weight:600;margin:14px 2px 6px}
-  input[type=text],input[type=tel],textarea,select{width:100%;font-size:18px;padding:13px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
-  textarea{min-height:54px;resize:vertical}
-  .req{color:var(--red)}
-  .yn{display:flex;gap:10px;margin-top:6px}
-  .yn button{flex:1;background:#fff;border:2px solid var(--line);color:#333;border-radius:10px;padding:13px}
-  .yn button.on-yes{background:var(--green);color:#fff;border-color:var(--green)}
-  .yn button.on-no{background:var(--grey);color:#fff;border-color:var(--grey)}
-  .subfield{display:none;margin-top:8px}
-  .subfield.show{display:block}
-  .flag{background:#fdecea;border:1.5px solid var(--red);color:var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px;font-weight:600;display:none}
-  .declaration{background:var(--green-l);border-radius:10px;padding:12px 14px;font-size:15px;margin:16px 0}
-  .sigwrap{border:1.5px dashed var(--line);border-radius:10px;background:#fff;margin-top:6px}
-  canvas#sig{width:100%;height:140px;display:block;touch-action:none;border-radius:10px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{background:var(--green-l);color:var(--green-d)}
-  .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px}
-  .pill.in{background:#e7f1e8;color:var(--green-d)}
-  .pill.out{background:#eee;color:#666}
-  .pill.flag{background:#fdecea;color:var(--red)}
-  .pill.up{background:#d7ecd9;color:var(--green-d)}
-  .pill.pend{background:#fbf0d8;color:#8a6d00}
-  .empty{text-align:center;color:var(--grey);padding:36px 10px}
-  .field-note{font-size:13px;color:var(--grey);margin-top:4px}
-  .setup-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:var(--green-d);color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;max-width:86%;text-align:center;z-index:120;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-  /* ---- v3 home screen ---- */
-  .home{max-width:900px;margin:0 auto;padding:10px 4px}
-  .home-hello{text-align:center;color:var(--green-d);font-weight:700;font-size:18px;margin:8px 0 18px}
-  .home-btns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-  .big{border-radius:18px;padding:34px 12px;color:#fff;font-weight:800;font-size:24px;display:flex;flex-direction:column;align-items:center;gap:10px;line-height:1}
-  .big .ic{font-size:42px;line-height:1}
-  /* Landscape (wall-mounted tablets): make the two big buttons dominate the screen */
-  @media (orientation:landscape){
-    .home{max-width:960px}
-    .home-hello{font-size:22px;margin:6px 0 22px}
-    .home-btns{gap:22px;margin-bottom:22px}
-    .big{padding:72px 12px;font-size:40px;border-radius:22px;gap:14px}
-    .big .ic{font-size:72px}
-  }
-  .big.in{background:var(--green)} .big.in:active{background:var(--green-d)}
-  .big.out{background:var(--red)} .big.out:active{filter:brightness(.92)}
-  .home-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
-  .tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px 12px;font-weight:700;color:var(--green-d);text-align:center;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:10px;justify-content:center}
-  .tile .ic{font-size:32px;line-height:1}
-  .tile.nums{font-weight:400;color:#1d241f;font-size:15px;line-height:1.55;align-items:stretch;text-align:left}
-  .tile.nums .lbl{color:var(--grey);font-size:13px;margin-bottom:4px}
-  .tile.nums b{color:var(--green-d)}
-  .stafflink{display:block;width:100%;background:transparent;color:var(--grey);font-size:14px;font-weight:600;border-top:1px solid var(--line);border-radius:0;padding:16px}
-  /* ---- staff sub-nav ---- */
-  .staffbar{display:flex;gap:8px;margin-bottom:14px}
-  .staffbar button{flex:1;background:#fff;border:1.5px solid var(--line);color:var(--green-d);font-weight:700;font-size:15px;border-radius:10px;padding:11px 8px}
-  .staffbar button.on{background:var(--green);color:#fff;border-color:var(--green)}
-  /* ---- driver tick ---- */
-  .drv{display:flex;align-items:center;gap:12px;background:#fbf7e8;border:1.5px solid #e7d9a6;border-radius:10px;padding:13px;margin-bottom:4px;font-weight:700;color:#6b5800;cursor:pointer}
-  .drv input{width:24px;height:24px;flex:0 0 auto}
-  .drv .sub{font-weight:400;font-size:13px;color:#8a7400;margin-top:2px}
-  /* ---- overlay + modal ---- */
-  .overlay{position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
-  .modal{background:#fff;border-radius:16px;max-width:620px;width:100%;margin:auto;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-  .modal .mhead{background:var(--green);color:#fff;padding:14px 18px}
-  .modal .mhead .t{font-weight:700;font-size:19px}
-  .modal .mhead .s{font-size:13px;opacity:.92;margin-top:2px}
-  .modal .mbody{padding:8px 18px 14px;max-height:58vh;overflow:auto}
-  .modal .mfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px}
-  .modal .mfoot button{flex:1}
-  .inst{list-style:none;margin:6px 0 0;padding:0}
-  .inst li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;padding:9px 2px;border-bottom:1px solid #eef1ee}
-  .inst li .tk{color:var(--green);font-weight:800;flex:0 0 auto}
-  .inst .stop{margin-top:12px;border:1.5px solid var(--red);background:#fdecea;color:var(--red);border-radius:10px;padding:11px 13px;font-size:14px;font-weight:700}
-  .ackrow{display:flex;align-items:center;gap:12px;padding:14px;background:var(--green-l);border-radius:10px;margin-top:14px;font-weight:700;color:var(--green-d);cursor:pointer}
-  .ackrow input{width:26px;height:26px;flex:0 0 auto}
-  .mapframe{width:100%;height:62vh;border:0;display:block;background:#eef1ee}
-  @media print{
-    header,.no-print,.staffbar{display:none!important}
-    body{background:#fff;font-size:12px}
-    main{padding:0;max-width:100%}
-    th,td{padding:4px 6px}
-  }
+  .pill.up{background:var(--green-l);color:var(--green-d)} .pill.pend{background:#fbf0d8;color:#8a6d00}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:1.5rem;background:var(--green-d);color:#fff;padding:.7rem 1rem;border-radius:14px;font-weight:700;z-index:50;max-width:90%;text-align:center}
 </style>
 </head>
 <body>
@@ -123,669 +115,676 @@
   <div><div class="site" id="siteName">Gate House</div><div class="copyr">&copy; 2026 Rhydimoor Farms Ltd &middot; all rights reserved</div></div>
   <div class="right">
     <div class="cloud idle" id="cloudStatus">Cloud: off</div>
-    <div class="count" id="onSiteCount">0 on site</div>
+    <div class="count" id="onCount">0 on site</div>
+    <button class="aa" id="lang" title="English / Română">RO</button>
+    <button class="aa" id="aa" title="Make the writing bigger">A+</button>
   </div>
 </header>
-
 <main id="main"></main>
 
 <script>
 (function(){
-  "use strict";
-  var KEY="gateVisitorLog_v2";   // keep the same store key — data carries over from v2
-  var OLDKEY="gateVisitorLog_v1";
-  // App version. Bump this on EVERY change to index.html, date first so it sorts.
-  // Shown on the Setup screen and stamped into every record, so the version a
-  // tablet is actually running can be told from the office without a site visit.
-  var APP_VERSION="2026-08-26a";
-  // Per-farm site map: Google My Maps aerial + our own always-visible labels.
-  // pin = [name, lng, lat, class, labelDX, labelDY]
-  var MAPCFG={
-    "Rhydimoor":{mid:"1y_wTvUPVq0nIJ0AdD_B1DBfeQrfAmuo",clat:52.21825,clng:-2.836867,z:19,pins:[
-      ["House 1",-2.8372105,52.2182047,"house",-52,-16],
-      ["House 2",-2.8369061,52.2183666,"house",-48,22],
-      ["House 3",-2.83654,52.2185704,"house",46,-6],
-      ["Gate House & Office",-2.8363884,52.2183592,"gate",8,-32],
-      ["WC",-2.8371823,52.217936,"other",2,30],
-      ["Break room",-2.8372091,52.2180765,"other",-72,-20],
-      ["1A",-2.837346,52.2180232,"bin",-50,12],
-      ["1B",-2.8373138,52.2180042,"bin",-46,34],
-      ["Wheat",-2.8372924,52.2180371,"bin",-62,-6],
-      ["2",-2.8372454,52.2180486,"bin",26,-24],
-      ["3a Wheat",-2.8366952,52.2183891,"bin",-8,32],
-      ["3",-2.8366437,52.2184018,"bin",-40,-26],
-      ["4A",-2.8365968,52.2184231,"bin",0,-42],
-      ["4B",-2.8365646,52.2184469,"bin",44,-30]
-    ]},
-    "Bainstree":{mid:"1ph7Uc-Y-DrMvghdI-6_zj12bZrJZ9RE",clat:52.20988,clng:-2.818415,z:19,pins:[
-      ["Gate house & office",-2.8187719,52.2100426,"gate",-92,-20],
-      ["First Aid",-2.8186995,52.2100459,"firstaid",-4,-40],
-      ["Fire Assembly Point",-2.8187665,52.2100114,"fire",-66,18],
-      ["House 1",-2.8187558,52.2099111,"house",-64,8],
-      ["House 2",-2.8185871,52.2096739,"house",0,30],
-      ["House 3",-2.8182518,52.2100881,"house",46,-6],
-      ["House 4",-2.8180581,52.209903,"house",52,6],
-      ["WC",-2.818101,52.2097913,"other",42,16],
-      ["Wheat 1&2",-2.8186108,52.2097684,"bin",-78,24],
-      ["Wheat 3&4",-2.8180851,52.2099747,"bin",58,-10],
-      ["1A",-2.8185437,52.2098194,"bin",-4,-30],
-      ["1B",-2.8185893,52.2098112,"bin",-56,-8],
-      ["2A",-2.8185115,52.2097923,"bin",0,32],
-      ["2B",-2.8185679,52.2097783,"bin",-58,16],
-      ["3A",-2.8182017,52.2099591,"bin",-46,-16],
-      ["3B",-2.8181494,52.2099821,"bin",8,-28],
-      ["4A",-2.8181669,52.2099213,"bin",42,18],
-      ["4B",-2.8181266,52.2099361,"bin",46,-6],
-      ["Break Room",-2.8184016,52.2100577,"other",0,-32]
-    ]}
+"use strict";
+var APP_VERSION="2026-12-03a";
+var KEY="gateVisitorLog_v2";   // ⛔ SAME store key as every earlier version: the site, the upload link, the PIN and every stored record carry over
+var OLDKEY="gateVisitorLog_v1";
+var STAFF=[{name:"Andrew",tel:"07506 154978"},{name:"Lawson",tel:"07949 207887"}];
+var REASONS=[
+  {v:"Feed delivery",driver:true},{v:"Chick delivery",driver:true},
+  {v:"Catching team (Keyo)",driver:true},{v:"Live haul driver",driver:true},
+  {v:"Fallen stock (Caine)"},{v:"Gas delivery"},
+  {v:"Avara or vet visit"},{v:"Pest control"},{v:"AMS water samples"},
+  {v:"Engineer or contractor"},{v:"Other"}
+];
+var STAYS=[{m:60,t:"1 hour"},{m:120,t:"2 hours"},{m:240,t:"4 hours"},{m:480,t:"All day (8 hours)"}];
+var IDS=["Company ID card","Driving licence","Other photo ID","No photo ID with me"];
+var RULES=[
+  "Sign in before you go any further.",
+  "Wear site overalls and boots. Wash hands and use the foot dips.",
+  "No photos or video without permission.",
+  "Keep the gates shut. No pets."
+];
+
+// ---------- Romanian ----------
+// Everything a visitor reads can be shown in Romanian (Keyo's choice, 3 Dec 2026).
+// What is SAVED stays in English, so the records and the staff screen are the same whichever language was used.
+var RO={
+ "Welcome. Please sign in when you arrive.":"Bine ați venit. Vă rugăm să vă înregistrați la sosire.",
+ "SIGN IN":"INTRARE","SIGN OUT":"IEȘIRE",
+ "Takes about a minute":"Durează cam un minut","Or it happens on its own":"Sau se face automat",
+ "Need help? Ring:":"Aveți nevoie de ajutor? Sunați:",
+ "Sign in":"Înregistrare","Sign out":"Ieșire","Step":"Pasul","of":"din",
+ "Your name":"Numele dumneavoastră",
+ "Been before? Start typing and tap your name.":"Ați mai fost aici? Începeți să scrieți și atingeți numele.",
+ "Company":"Firma","Phone number":"Număr de telefon","Vehicle registration":"Număr de înmatriculare",
+ "Next":"Înainte","Back":"Înapoi","Cancel":"Anulare","Yes":"Da","No":"Nu",
+ "Why are you here?":"De ce sunteți aici?",
+ "Feed delivery":"Livrare furaje","Chick delivery":"Livrare pui de o zi","Catching team (Keyo)":"Echipa de prindere (Keyo)",
+ "Live haul driver":"Șofer transport păsări vii","Fallen stock (Caine)":"Păsări moarte (Caine)","Gas delivery":"Livrare gaz",
+ "Avara or vet visit":"Vizită Avara sau veterinar","Pest control":"Control dăunători","AMS water samples":"Probe de apă AMS",
+ "Engineer or contractor":"Tehnician sau contractor","Other":"Altceva","Say why":"Scrieți motivul",
+ "How long will you be on site?":"Cât timp veți sta la fermă?",
+ "You will be signed out on your own after this time if you forget.":"Dacă uitați să ieșiți, ieșirea se face automat după acest timp.",
+ "1 hour":"1 oră","2 hours":"2 ore","4 hours":"4 ore","All day (8 hours)":"Toată ziua (8 ore)",
+ "Will you go into the broiler houses?":"Veți intra în halele de pui?",
+ "Where are you going next?":"Unde mergeți după aceea?",
+ "Type the farm or place, or tap a button.":"Scrieți ferma sau locul, sau atingeți un buton.",
+ "Back to depot":"Înapoi la depou","Home":"Acasă","Not known yet":"Nu știu încă","Next farm or place":"Următoarea fermă sau loc",
+ "Have you had sickness, diarrhoea or flu-like symptoms in the last 48 hours?":"Ați avut vărsături, diaree sau simptome de gripă în ultimele 48 de ore?",
+ "Last three farms you have been on (last 72 hours)":"Ultimele trei ferme pe care ați fost (ultimele 72 de ore)",
+ "Most recent first.":"Cea mai recentă prima.",
+ "Keyo teams, catchers, feed, chick and live haul drivers can tap Refer to schedule.":"Echipele Keyo, prinzătorii și șoferii de furaje, pui și păsări vii pot atinge Conform programului.",
+ "Refer to schedule":"Conform programului","Type the farms":"Scriu fermele","No farms":"Nicio fermă",
+ "Farm 1 (most recent)":"Ferma 1 (cea mai recentă)","Farm 2":"Ferma 2","Farm 3":"Ferma 3",
+ "Have you been near other birds or pigs in the last 72 hours?":"Ați fost în apropierea altor păsări sau porci în ultimele 72 de ore?",
+ "Keyo teams, catchers, feed, chick and live haul drivers: answered Yes for you, covered by the schedule.":"Echipele Keyo, prinzătorii și șoferii de furaje, pui și păsări vii: am răspuns Da pentru dumneavoastră, este acoperit de program.",
+ "Have you been on a poultry farm in the last 7 days? (14 days if you have been abroad)":"Ați fost pe o fermă de păsări în ultimele 7 zile? (14 zile dacă ați fost în străinătate)",
+ "Date and farm name":"Data și numele fermei",
+ "Have you got a camera, dash cam or any other recording equipment with you?":"Aveți la dumneavoastră o cameră foto, o cameră de bord sau alt echipament de înregistrare?",
+ "What is it?":"Ce este?",
+ "What photo ID do you have with you?":"Ce act de identitate cu fotografie aveți la dumneavoastră?",
+ "Company ID card":"Legitimație de firmă","Driving licence":"Permis de conducere","Other photo ID":"Alt act cu fotografie","No photo ID with me":"Nu am act cu fotografie",
+ "STOP. Do not go any further yet.":"STOP. Nu mergeți mai departe încă.",
+ "Ring for advice before you go past the gate house:":"Sunați pentru îndrumări înainte să treceți de poartă:",
+ "You can still finish signing in.":"Puteți totuși termina înregistrarea.",
+ "Site rules":"Regulile fermei",
+ "Sign in before you go any further.":"Înregistrați-vă înainte să mergeți mai departe.",
+ "Wear site overalls and boots. Wash hands and use the foot dips.":"Purtați salopeta și cizmele fermei. Spălați-vă pe mâini și folosiți dezinfectorul pentru încălțăminte.",
+ "No photos or video without permission.":"Fără fotografii sau filmări fără permisiune.",
+ "Keep the gates shut. No pets.":"Țineți porțile închise. Fără animale de companie.",
+ "I have read the rules and I will follow them":"Am citit regulile și le voi respecta",
+ "Sign with your finger":"Semnați cu degetul","Clear signature":"Ștergeți semnătura",
+ "Tap your name":"Atingeți numele dumneavoastră","Nobody is signed in.":"Nu este nimeni înregistrat.",
+ "In":"Intrare","signs out on its own at":"ieșire automată la","Tap again":"Atingeți din nou",
+ "Please put your name.":"Vă rugăm scrieți numele.","Please put your company.":"Vă rugăm scrieți firma.",
+ "Please put a phone number.":"Vă rugăm scrieți un număr de telefon.",
+ "Please put your vehicle registration, or NONE.":"Vă rugăm scrieți numărul de înmatriculare, sau NONE dacă nu aveți vehicul.",
+ "Please tap why you are here.":"Vă rugăm atingeți motivul vizitei.","Please say why you are here.":"Vă rugăm scrieți motivul vizitei.",
+ "Please answer: going into the broiler houses?":"Vă rugăm răspundeți: intrați în halele de pui?",
+ "Please say where you are going next, or tap Not known yet.":"Vă rugăm spuneți unde mergeți după aceea, sau atingeți Nu știu încă.",
+ "Please tell us the last farms you have been on.":"Vă rugăm spuneți-ne ultimele ferme pe care ați fost.",
+ "Please type at least one farm, or tap No farms.":"Vă rugăm scrieți cel puțin o fermă, sau atingeți Nicio fermă.",
+ "Please answer every Yes or No.":"Vă rugăm răspundeți Da sau Nu la toate întrebările.",
+ "Please tap what photo ID you have.":"Vă rugăm atingeți ce act cu fotografie aveți.",
+ "Please tick that you have read the rules.":"Vă rugăm bifați că ați citit regulile.",
+ "Please sign in the box.":"Vă rugăm semnați în căsuță.",
+ "You typed":"Ați scris","Did you mean:":"Ați vrut să scrieți:","No, keep what I typed":"Nu, păstrez ce am scris",
+ "Check your details are right, then tap Next.":"Verificați că datele sunt corecte, apoi atingeți Înainte."
+};
+function T(s){ return (store&&store.lang==="ro"&&RO[s])?RO[s]:s; }
+// Keyo teams get Refer to schedule whatever reason they tap (3 Dec 2026).
+function isKeyo(){ return /keyo/i.test(f.company||""); }
+
+// ---------- Farm names ----------
+// Every grower site on the Avara league tables 3007 to 3013 (Dropbox, Crop performance analysis), spelt as Avara spells them.
+// A farm someone types that is not on this list is learned and suggested next time. Staff can delete a bad spelling.
+var FARMS=["A-Pollo", "Abbey Foods", "Aberhall", "Aldridge", "Arbour Farm (Lady)", "Argoed", "Arkstone", "Astmans", "Bainstree", "Beardhill", "Bedell", "Bedstone Growers", "Bevan & Son", "BFL Abthorpe", "BFL Aston", "BFL Crowfield", "BFL Edgcott", "BFL Evenley", "BFL Helmdon", "BFL Middleton Stoney", "BFL Partnership", "BFL Pimlico", "BFL Silverstone", "BFL Stewkley", "BFL Wellington", "Bigglestone", "Bishop", "Bradeley", "Bromtrees", "Brook Whittern Farms", "Chestnut Growers", "Chinn", "Claston Farm", "Coombe", "Corfton", "Court Barns", "Court Farm Poultry", "Cowper", "Crofty", "David Morgan", "Dolau Growers", "Dolidre Farm", "Drefor Farm", "Drum Arbour", "Drum Barnwell", "Drum Bowen", "Drum Long Lane", "Drum Pershore", "Dugdale", "Dumbles", "Edwards", "Elms", "Enstone", "Farnborough", "Fawley", "Ffordd Fawr Growers", "Flag Station Farm", "Gavin Williams", "Glanmiheli", "Green Meadows", "Greenway Poultry Ltd", "Groes-Y-Garreg", "Hand", "Hangar", "Heath Farm", "Hendre Farm", "Hergest", "Hill House Farm", "Hoddinott", "Hollybush Whittern", "Hunton Whittern", "Ireland", "J D Pritchard", "Joff", "JPPW G L Morgan", "JPPW Gooses Foot Farm", "JPPW Pentwyn", "JPPW Tyrmynach", "Julie Jones", "KP1", "KP2", "Lake", "Langley", "Leadenporch", "Little Hay", "Long Orchard", "Longdon", "Lower Newton Poultry Ltd", "Lunnons", "Milton Farm", "Morris A. H.", "Northfield", "Nyebridge", "Oakfield Poultry Limited", "Oakwood Farm", "Park", "Parker Newton Ltd", "Parton Farm", "Penpound", "Perkins", "Perkins Site 2", "Piggott", "Pillaton", "Ploddy", "Pontesford", "Pool Hullock Farm", "Pursey", "Radford", "Raglington", "Redhill Farm", "Rhydimoor", "Ridby Limited", "Roberts", "Rock", "Salford Lodge", "Shedfield Growers Ltd", "Shobdon", "Smart Barnby", "Smart Beauchamp", "Spackman", "Starveall", "Steanbow", "Stoney Court", "Strawberry Hill Farm", "Stuart Hammond", "Swinmoor Poultry", "T P One", "The Hill", "The Mogg", "Town Farm", "Tregare", "Ty Castle", "Ty Newydd", "Vaughan", "Vine", "W W Bream", "W W Triley", "Walton Fields", "Wernheulog", "Wetmore", "Wheatlands", "Wigley", "Wimpstone", "Woodgate Growers Ltd", "Woofferton Poultry", "Yew Lane", "Yew Tree"];
+// Learned farms are kept as {n:name, c:times typed}. A learned farm is only SUGGESTED once it has been typed twice,
+// so a one-off typo or half name never turns up as a suggestion (3 Dec 2026).
+function learnedList(){ return (store.farmsLearned||[]).map(function(x){ return typeof x==="string"?{n:x,c:1}:x; }); }
+function knownFarms(){ return FARMS.concat(learnedList().filter(function(x){return x.c>=2;}).map(function(x){return x.n;})); }
+// Squash a name for matching: no capitals, no spaces or punctuation, numbers as figures.
+// So "tp1", "TP 1" and "T P One" all match, and "groes y garreg" finds Groes-Y-Garreg.
+var NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+function norm(x){ return (x||"").toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g,function(w){return NUMW[w];}).replace(/[^a-z0-9]/g,""); }
+function farmMatches(txt){
+  var nt=norm(txt);
+  txt=txt.trim().toLowerCase(); if(txt.length<2) return [];
+  var seen={}, out=[];
+  knownFarms().forEach(function(n){
+    var k=n.toLowerCase(); if(seen[k]) return; seen[k]=1;
+    if(k.indexOf(txt)===0 || k.split(/[\s\-]+/).some(function(w){return w.indexOf(txt)===0;}) || (nt.length>=2 && norm(n).indexOf(nt)===0)) out.push(n);
+  });
+  return out.slice(0,3);
+}
+// Letters out of place, for the "did you mean" check (catches Shobdn for Shobdon).
+function dist(a,b){ var m=a.length,n=b.length,d=[],i,j; for(i=0;i<=m;i++){d[i]=[i];} for(j=0;j<=n;j++){d[0][j]=j;}
+  for(i=1;i<=m;i++) for(j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+function isKnown(v){ var k=(v||"").trim().toLowerCase(); return knownFarms().some(function(x){return x.toLowerCase()===k;}); }
+function isSameAsKnown(v){ var k=norm(v); return knownFarms().filter(function(x){return norm(x)===k;})[0]; }
+function didYouMean(v){
+  v=(v||"").trim(); var k=v.toLowerCase(); if(k.length<2 || isKnown(v)) return [];
+  var out=farmMatches(v);
+  if(out.length<3) knownFarms().forEach(function(n){ var nv=norm(v), lim=nv.length>=5?2:nv.length>=3?1:-1; if(out.indexOf(n)<0 && out.length<3 && dist(nv,norm(n))<=lim) out.push(n); });
+  return out;
+}
+function learnFarm(n){
+  n=(n||"").trim(); if(n.length<2) return;
+  var k=n.toLowerCase();
+  if(FARMS.some(function(x){return x.toLowerCase()===k;})) return;
+  if(["back to depot","home","not known yet","none","refer to schedule"].indexOf(k)>=0) return;
+  var L=learnedList(), hit=L.filter(function(x){return x.n.toLowerCase()===k;})[0];
+  if(hit) hit.c++; else L.push({n:n,c:1});
+  store.farmsLearned=L;
+}
+
+var store=load(), view="home", step=1, f={}, sig=null, staffOK=false;
+
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.records) return migrate(s);}catch(e){}
+  try{var o=JSON.parse(localStorage.getItem(OLDKEY)); if(o&&o.records){ o.uploadUrl=""; return migrate(o); }}catch(e){}
+  return migrate({site:"", uploadUrl:"", records:[]});
+}
+// Same defaults as the 2026-08-26a app, so a tablet that somehow lost its settings still uploads.
+function migrate(s){
+  if(typeof s.uploadUrl!=="string"||!s.uploadUrl) s.uploadUrl="https://hook.eu1.make.com/tauuqts7s5j6rghh313rwlpup21torgd";
+  if(typeof s.staffPin!=="string"||!s.staffPin) s.staffPin="1379";
+  if(s.lang!=="ro") s.lang="en";
+  s.big=false;
+  return s;
+}
+// If the tablet's storage ever fills up, drop the signature pictures from records that are already
+// safely in Dropbox and over 60 days old, then try again. The Dropbox card keeps its signature.
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify(store)); return true; }catch(e){}
+  var cut=Date.now()-60*86400000;
+  store.records.forEach(function(r){ if(r.uploaded && r.signature && Date.parse(r.in)<cut){ r.signature=""; r.sigTrimmed=true; } });
+  try{ localStorage.setItem(KEY,JSON.stringify(store)); return true; }catch(e2){}
+  toast("Tablet storage is full. Ring Andrew or Lawson."); return false;
+}
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function hm(iso){return iso?new Date(iso).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"";}
+function day(iso){return new Date(iso).toLocaleDateString("en-GB");}
+function onSite(){return store.records.filter(function(r){return !r.out;});}
+function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},3200);}
+function $(id){return document.getElementById(id);}
+
+// ---------- Automatic sign out ----------
+// When someone signs in they pick how long they will be (1 hour unless they change it).
+// If they have not signed out by then, the tablet signs them out at that time and marks it AUTO.
+function autoOut(){
+  var now=Date.now(), changed=false;
+  store.records.forEach(function(r){
+    if(!r.out && r.plannedOut && Date.parse(r.plannedOut)<=now){ r.out=r.plannedOut; r.outAuto=true; r.uploaded=false; changed=true; }
+  });
+  if(changed){ save(); flushQueue(true); if(view==="home"||view==="out") render(); else top(); }
+}
+setInterval(autoOut,30000);
+
+// ---------- Walk-away time out ----------
+// If nobody touches the screen for 2 minutes, a half finished sign in is cleared and the tablet goes back
+// to the home screen in English at normal size, so the next person never sees someone else's details.
+var IDLE_MS=120000, lastTouch=Date.now();
+["pointerdown","keydown","input","touchstart"].forEach(function(ev){ document.addEventListener(ev,function(){ lastTouch=Date.now(); },true); });
+setInterval(function(){
+  if(Date.now()-lastTouch<IDLE_MS) return;
+  if(view!=="home"){ f={}; step=1; staffOK=false; view="home"; render(); }
+  else if(store.lang!=="en"||store.big){ store.lang="en"; store.big=false; save(); render(); }
+},15000);
+
+// ---------- Name suggestions: 3 at most, only after 2 letters, in the page not over it ----------
+function regulars(){
+  var seen={}, out=[];
+  store.records.slice().reverse().forEach(function(r){
+    var k=(r.name||"").trim().toLowerCase(); if(!k||seen[k]) return; seen[k]=1; out.push(r);
+  });
+  return out;
+}
+function matches(txt){
+  txt=txt.trim().toLowerCase(); if(txt.length<2) return [];
+  return regulars().filter(function(r){
+    var n=r.name.toLowerCase();
+    return n.indexOf(txt)===0 || n.split(/\s+/).some(function(w){return w.indexOf(txt)===0;});
+  }).slice(0,3);
+}
+
+// ---------- Screens ----------
+function top(){
+  $("siteName").textContent=store.site?("Gate House · "+store.site):"Gate House";
+  var c=$("cloudStatus");
+  if(!store.uploadUrl){ c.className="cloud idle"; c.textContent="Cloud: off"; }
+  else { var p=pendingCount(); if(p){ c.className="cloud off"; c.textContent=p+" to upload"; } else { c.className="cloud on"; c.textContent="Cloud: synced"; } }
+  $("onCount").textContent=onSite().length+" on site";
+  document.documentElement.classList.toggle("bigtext",!!store.big);
+  $("aa").textContent=store.big?"A−":"A+";
+  $("lang").textContent=store.lang==="ro"?"EN":"RO";
+  document.documentElement.lang=store.lang==="ro"?"ro":"en";
+}
+var lastView="home";
+function render(){
+  if(view==="home" && lastView!=="home"){ store.lang="en"; store.big=false; save(); }
+  if(!store.site && view!=="staff"){ view="staff"; staffOK=true; }   // first run: choose the farm
+  lastView=view;
+  top();
+  var m=$("main");
+  if(view==="home") m.innerHTML=vHome();
+  else if(view==="in") m.innerHTML=vStep();
+  else if(view==="out") m.innerHTML=vOut();
+  else if(view==="pin") m.innerHTML=vPin();
+  else if(view==="staff") m.innerHTML=vStaff();
+  wire(); window.scrollTo(0,0);
+}
+
+function vHome(){
+  var nums=STAFF.map(function(p){return '<div><b>'+esc(p.name)+'</b> &nbsp;<a href="tel:'+p.tel.replace(/\s/g,"")+'">'+esc(p.tel)+'</a></div>';}).join("");
+  var ro=store.lang==="ro";
+  return '<div class="langq">Choose your language · Alegeți limba</div>'+
+    '<div class="langs"><button data-lang="en" class="'+(ro?"":"on")+'">English</button><button data-lang="ro" class="'+(ro?"on":"")+'">Română</button></div>'+
+    '<button class="bigbtn" id="bigHome"><span class="aa1">A</span><span class="aa2">A</span> '+(store.big?'Smaller writing · Scris mai mic':'Bigger writing · Scris mai mare')+'</button>'+
+    '<div class="hello">'+T("Welcome. Please sign in when you arrive.")+'</div>'+
+    '<div class="home">'+
+      '<button class="in" data-go="in">'+T("SIGN IN")+'</button>'+
+      '<button class="out" data-go="out">'+T("SIGN OUT")+'</button>'+
+    '</div>'+
+    '<div class="help">'+T("Need help? Ring:")+nums+'</div>'+
+    '<button class="staff" data-go="pin">Staff only</button>';
+}
+
+function chips(list,key,getV,getT){
+  return '<div class="chips">'+list.map(function(x){var v=getV(x);return '<button type="button" data-chip="'+key+'" data-v="'+esc(v)+'" class="'+(f[key]===v?"on":"")+'">'+esc(T(getT(x)))+'</button>';}).join("")+'</div>';
+}
+function yn(key){
+  return '<div class="yn" data-yn="'+key+'"><button type="button" data-v="yes" class="'+(f[key]==="yes"?"yes":"")+'">'+T("Yes")+'</button><button type="button" data-v="no" class="'+(f[key]==="no"?"no":"")+'">'+T("No")+'</button></div>';
+}
+function nav(goLabel){
+  return '<div class="nav"><button class="btn back" id="back">'+T(step===1?"Cancel":"Back")+'</button><button class="btn go" id="next">'+T(goLabel)+'</button></div>';
+}
+function q(text,forId){ return '<label class="q"'+(forId?' for="'+forId+'"':'')+'>'+esc(T(text))+'</label>'; }
+function hint(text){ return '<div class="hint">'+esc(T(text))+'</div>'; }
+var NEXTS=['Back to depot','Home','Not known yet'];
+var SCHED_HINT="Keyo teams, catchers, feed, chick and live haul drivers can tap Refer to schedule.";
+var SCHED_NOTE="Keyo teams, catchers, feed, chick and live haul drivers: answered Yes for you, covered by the schedule.";
+
+function vStep(){
+  var h='<h1>'+T("Sign in")+'</h1><div class="step">'+T("Step")+' '+step+' '+T("of")+' 4</div>';
+  if(step===1){
+    h+='<div class="card">'+
+      q("Your name","i_name")+hint("Been before? Start typing and tap your name.")+
+      '<input type="text" id="i_name" autocomplete="off" value="'+esc(f.name||"")+'">'+
+      '<div class="sugg" id="sugg"></div>'+
+      q("Company","i_company")+'<input type="text" id="i_company" autocomplete="off" value="'+esc(f.company||"")+'">'+
+      q("Phone number","i_phone")+'<input type="tel" id="i_phone" autocomplete="off" value="'+esc(f.phone||"")+'">'+
+      q("Vehicle registration","i_vehicle")+'<input type="text" id="i_vehicle" autocomplete="off" style="text-transform:uppercase" value="'+esc(f.vehicle||"")+'">'+
+    '</div>'+nav("Next");
+  }
+  else if(step===2){
+    h+='<div class="card">'+
+      q("Why are you here?")+
+      chips(REASONS,"purpose",function(x){return x.v;},function(x){return x.v;})+
+      '<div class="sub'+(f.purpose==="Other"?" show":"")+'" id="sub_other"><input type="text" id="i_other" placeholder="'+esc(T("Say why"))+'" value="'+esc(f.purposeOther||"")+'"></div>'+
+      q("How long will you be on site?")+hint("You will be signed out on your own after this time if you forget.")+
+      chips(STAYS,"stay",function(x){return String(x.m);},function(x){return x.t;})+
+      q("Will you go into the broiler houses?")+yn("birdarea")+
+      q("Where are you going next?","i_next")+hint("Type the farm or place, or tap a button.")+
+      '<div class="chips" style="margin-bottom:.5rem">'+
+        NEXTS.map(function(t){return '<button type="button" data-nx="'+t+'" class="'+(f.nextVisit===t?"on":"")+'">'+esc(T(t))+'</button>';}).join("")+
+      '</div>'+
+      '<input type="text" id="i_next" autocomplete="off" placeholder="'+esc(T("Next farm or place"))+'" value="'+esc(NEXTS.indexOf(f.nextVisit)>=0?"":(f.nextVisit||""))+'"><div class="sugg" id="sg_i_next"></div>'+
+    '</div>'+nav("Next");
+  }
+  else if(step===3){
+    var drv=isDriver(), fm=f.farmsMode||"";
+    h+='<div class="card">'+
+      q("Have you had sickness, diarrhoea or flu-like symptoms in the last 48 hours?")+yn("ill")+
+      q("Last three farms you have been on (last 72 hours)")+
+      '<div class="hint">'+esc(T("Most recent first."))+(drv?' '+esc(T(SCHED_HINT)):'')+'</div>'+
+      '<div class="chips" style="margin-bottom:.5rem">'+
+        (drv?'<button type="button" data-farms="schedule" class="'+(fm==="schedule"?"on":"")+'">'+T("Refer to schedule")+'</button>':'')+
+        '<button type="button" data-farms="list" class="'+(fm==="list"?"on":"")+'">'+T("Type the farms")+'</button>'+
+        '<button type="button" data-farms="none" class="'+(fm==="none"?"on":"")+'">'+T("No farms")+'</button>'+
+      '</div>'+
+      '<div class="sub'+(fm==="list"?" show":"")+'">'+
+        '<input type="text" id="i_f1" autocomplete="off" placeholder="'+esc(T("Farm 1 (most recent)"))+'" value="'+esc(f.farm1||"")+'"><div class="sugg" id="sg_i_f1"></div><div style="height:.4rem"></div>'+
+        '<input type="text" id="i_f2" autocomplete="off" placeholder="'+esc(T("Farm 2"))+'" value="'+esc(f.farm2||"")+'"><div class="sugg" id="sg_i_f2"></div><div style="height:.4rem"></div>'+
+        '<input type="text" id="i_f3" autocomplete="off" placeholder="'+esc(T("Farm 3"))+'" value="'+esc(f.farm3||"")+'"><div class="sugg" id="sg_i_f3"></div></div>'+
+      q("Have you been near other birds or pigs in the last 72 hours?")+
+      (drv?'<div class="note">'+esc(T(SCHED_NOTE))+'</div>':'')+
+      yn("avian")+
+      q("Have you been on a poultry farm in the last 7 days? (14 days if you have been abroad)")+
+      (drv?'<div class="note">'+esc(T(SCHED_NOTE))+'</div>':'')+yn("poultry")+
+      '<div class="sub'+(f.poultry==="yes"?" show":"")+'" id="sub_poultry"><input type="text" id="i_psite" placeholder="'+esc(T("Date and farm name"))+'" value="'+esc(f.poultrySite||"")+'"></div>'+
+      q("Have you got a camera, dash cam or any other recording equipment with you?")+yn("camera")+
+      '<div class="sub'+(f.camera==="yes"?" show":"")+'" id="sub_camera"><input type="text" id="i_cam" placeholder="'+esc(T("What is it?"))+'" value="'+esc(f.cameraWhat||"")+'"></div>'+
+      q("What photo ID do you have with you?")+
+      chips(IDS,"idType",function(x){return x;},function(x){return x;})+
+      '<div class="stop" id="stop"><span class="big">'+T("STOP. Do not go any further yet.")+'</span>'+
+        T("Ring for advice before you go past the gate house:")+'<br>'+
+        STAFF.map(function(p){return esc(p.name)+' <a href="tel:'+p.tel.replace(/\s/g,"")+'">'+esc(p.tel)+'</a>';}).join("<br>")+
+        '<br>'+T("You can still finish signing in.")+'</div>'+
+    '</div>'+nav("Next");
+  }
+  else {
+    h+='<div class="card">'+
+      q("Site rules")+
+      '<ul class="rules">'+RULES.map(function(r){return '<li>'+esc(T(r))+'</li>';}).join("")+'</ul>'+
+      '<label class="ack"><input type="checkbox" id="i_ack"'+(f.read==="yes"?" checked":"")+'> '+esc(T("I have read the rules and I will follow them"))+'</label>'+
+      q("Sign with your finger")+
+      '<div class="sigwrap"><canvas id="sig"></canvas></div>'+
+      '<button type="button" class="linkbtn" id="sigClear">'+T("Clear signature")+'</button>'+
+    '</div>'+nav("Sign in");
+  }
+  return h;
+}
+
+function vOut(){
+  var list=onSite().slice().reverse();
+  var h='<h1>'+T("Sign out")+'</h1><div class="step">'+T("Tap your name")+'</div>';
+  if(!list.length) h+='<div class="card empty">'+T("Nobody is signed in.")+'</div>';
+  list.forEach(function(r){
+    h+='<div class="card who"><div><div class="n">'+esc(r.name)+'</div>'+
+      '<div class="m">'+esc(r.company||"")+(r.vehicle?" · "+esc(r.vehicle):"")+'</div>'+
+      '<div class="m">'+T("In")+' '+hm(r.in)+(r.plannedOut?' · '+T("signs out on its own at")+' '+hm(r.plannedOut):'')+'</div></div>'+
+      '<button data-out="'+r.id+'">'+T("Sign out")+'</button></div>';
+  });
+  return h+'<div class="nav" style="grid-template-columns:1fr"><button class="btn back" data-go="home">'+T("Back")+'</button></div>';
+}
+
+function vPin(){
+  return '<h1>Staff only</h1><div class="card"><label class="q" for="i_pin">PIN</label>'+
+    '<input type="password" inputmode="numeric" id="i_pin" style="text-align:center;letter-spacing:.4em">'+
+    '<div class="nav"><button class="btn back" data-go="home">Cancel</button><button class="btn go" id="pinOk">Open</button></div></div>';
+}
+
+function vStaff(){
+  var recs=store.records.slice().reverse(), p=pendingCount();
+  var h='<h1>Staff</h1>';
+  if(!store.site) h+='<div class="note" style="margin-bottom:.8rem">First, choose which farm this tablet is at.</div>';
+  h+='<div class="card"><label class="q">Which farm is this tablet at?</label>'+
+      '<div class="chips"><button data-site="Rhydimoor" class="'+(store.site==="Rhydimoor"?"on":"")+'">Rhydimoor</button><button data-site="Bainstree" class="'+(store.site==="Bainstree"?"on":"")+'">Bainstree</button></div>'+
+      '<div class="hint" style="margin-top:.6rem"><b>App version: '+esc(APP_VERSION)+'</b>. If this is not the version you expect, the tablet is on an older copy: swipe in from the left and tap Reload Start URL.</div>'+
+      '<div class="hint"><b>'+store.records.length+' records stored, '+p+' waiting to upload.</b> '+(store.uploadUrl?'<button class="linkbtn" id="flushNow">Try now</button>':'Upload is OFF.')+'</div>'+
+    '</div>';
+  h+='<h1>Records</h1><div class="card" style="padding:.4rem;overflow-x:auto"><table><thead><tr>'+
+    '<th>Date</th><th>Name</th><th>Company</th><th>Why</th><th>Last farms</th><th>In</th><th>Out</th><th>ID</th><th>Camera</th><th>Check</th><th>Cloud</th></tr></thead><tbody>';
+  recs.forEach(function(r){
+    var farms = r.farms72!==undefined ? r.farms72 : [r.avianSites24,r.avianSites48,r.avianSites72].filter(Boolean).join("; ");
+    h+='<tr><td>'+day(r.in)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.company)+'</td><td>'+esc(r.purpose)+'</td><td>'+esc(farms||"")+'</td>'+
+      '<td>'+hm(r.in)+'</td><td>'+(r.out?hm(r.out)+(r.outAuto?' <span class="pill auto">auto</span>':''):'<span class="pill on">on site</span>')+'</td>'+
+      '<td>'+esc(r.idType||"")+'</td><td>'+esc(r.camera==="yes"?(r.cameraWhat||"yes"):(r.camera||""))+'</td>'+
+      '<td>'+(r.bioFlag?'<span class="pill flag">STOP</span>':'')+'</td>'+
+      '<td>'+(!store.uploadUrl?'':(r.uploaded?'<span class="pill up">sent</span>':'<span class="pill pend">waiting</span>'))+'</td></tr>';
+  });
+  if(!recs.length) h+='<tr><td colspan="11">No records yet.</td></tr>';
+  h+='</tbody></table></div>';
+  h+='<div class="card"><label class="q">Farm names typed in by visitors</label>'+
+      '<div class="hint">Not on the Avara league table list. A farm is only suggested once it has been typed twice. Delete a bad spelling and it stops being suggested.</div>'+
+      (learnedList().length?learnedList().map(function(x,i){return '<div class="who" style="padding:.3rem 0"><div>'+esc(x.n)+' <span class="m">· typed '+x.c+(x.c===1?' time, not suggested yet':' times')+'</span></div><button data-delfarm="'+i+'" style="padding:.4rem .8rem;font-size:.8rem">Delete</button></div>';}).join(""):'<div class="hint">None yet.</div>')+
+    '</div>';
+  h+='<div class="card"><label class="q" for="upUrl">Cloud upload link</label>'+
+      '<input type="text" id="upUrl" autocomplete="off" value="'+esc(store.uploadUrl||"")+'">'+
+      '<div class="hint">Every sign in and sign out is sent here, then into Dropbox and the Google Sheet. Do not change it unless the Make scenario changes.</div>'+
+      '<button class="btn back" id="saveUrl" style="margin-top:.4rem">Save link</button>'+
+    '</div>';
+  h+='<div class="card"><label class="q" for="pinSet">Staff PIN</label>'+
+      '<input type="text" inputmode="numeric" id="pinSet" value="'+esc(store.staffPin)+'" style="max-width:10rem">'+
+      '<button class="btn back" id="savePin" style="margin-top:.4rem">Save PIN</button></div>';
+  h+='<div class="nav" style="grid-template-columns:1fr"><button class="btn go" data-go="home"'+(store.site?'':' disabled')+'>Done</button></div>';
+  return h;
+}
+
+// ---------- Helpers ----------
+function isDriver(){ return isKeyo() || REASONS.some(function(x){return x.driver && x.v===f.purpose;}); }
+function stopNeeded(){ var sch=isDriver()&&f.farmsMode==="schedule"; return f.ill==="yes" || (!sch && (f.poultry==="yes" || f.avian==="yes")); }
+function grab(){
+  function v(id){var e=$(id);return e?e.value.trim():undefined;}
+  var map={i_name:"name",i_company:"company",i_phone:"phone",i_vehicle:"vehicle",i_other:"purposeOther",i_next:"nextVisit",i_psite:"poultrySite",i_cam:"cameraWhat",i_f1:"farm1",i_f2:"farm2",i_f3:"farm3"};
+  Object.keys(map).forEach(function(id){var x=v(id); if(id==="i_next"&&x===""&&["Back to depot","Home","Not known yet"].indexOf(f.nextVisit)>=0) return; if(x!==undefined) f[map[id]]=x;});
+  if(f.vehicle) f.vehicle=f.vehicle.toUpperCase();
+  var a=$("i_ack"); if(a) f.read=a.checked?"yes":"";
+}
+function check(){
+  if(step===1){ if(!f.name) return "Please put your name."; if(!f.company) return "Please put your company."; if(!f.phone) return "Please put a phone number."; if(!f.vehicle) return "Please put your vehicle registration, or NONE."; }
+  if(step===2){ if(!f.purpose) return "Please tap why you are here."; if(f.purpose==="Other"&&!f.purposeOther) return "Please say why you are here."; if(!f.birdarea) return "Please answer: going into the broiler houses?"; if(!f.nextVisit) return "Please say where you are going next, or tap Not known yet."; }
+  if(step===3){ if(!f.farmsMode) return "Please tell us the last farms you have been on."; if(f.farmsMode==="list"&&!f.farm1) return "Please type at least one farm, or tap No farms."; if(!f.ill||!f.avian||!f.poultry||!f.camera) return "Please answer every Yes or No."; if(!f.idType) return "Please tap what photo ID you have."; }
+  if(step===4){ if(f.read!=="yes") return "Please tick that you have read the rules."; if(!sig||sig.empty) return "Please sign in the box."; }
+  return "";
+}
+function finish(){
+  var now=new Date(), mins=parseInt(f.stay||"60",10);
+  var r={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), site:store.site,
+    name:f.name, company:f.company, phone:f.phone||"", vehicle:f.vehicle||"",
+    purpose:f.purpose==="Other"?("Other: "+f.purposeOther):f.purpose, nextVisit:f.nextVisit||"",
+    birdArea:f.birdarea, ill48:f.ill, avian72:f.avian, farms72:f.farmsMode==="schedule"?"refer to schedule":f.farmsMode==="none"?"none":[f.farm1,f.farm2,f.farm3].filter(Boolean).join("; "),
+    poultry7:f.poultry, poultrySite:f.poultry==="yes"?(f.poultrySite||""):"",
+    camera:f.camera, cameraWhat:f.camera==="yes"?(f.cameraWhat||""):"", idType:f.idType,
+    instructionsRead:"yes", bioFlag:stopNeeded(), signature:sig.c.toDataURL("image/png"),
+    farm1:f.farmsMode==="list"?(f.farm1||""):"", farm2:f.farmsMode==="list"?(f.farm2||""):"", farm3:f.farmsMode==="list"?(f.farm3||""):"",
+    agree:"yes",
+    stayMinutes:mins, in:now.toISOString(), plannedOut:new Date(now.getTime()+mins*60000).toISOString(),
+    out:null, outAuto:false, uploaded:false, appVersion:APP_VERSION
   };
-  var STAFF=[
-    {name:"Andrew",tel:"07506 154978"},
-    {name:"Lawson",tel:"07949 207887"}
-  ];
-  var store=load();
-  var view="home";
-  var staffUnlocked=false; // staff PIN session for Records/Setup
-  var pendingView=null;    // protected view waiting behind the PIN
-  var form={};             // working sign-in answers (incl. read + driver)
-  var sig=null;            // signature pad state
+  if(f.farmsMode==="list"){ learnFarm(f.farm1); learnFarm(f.farm2); learnFarm(f.farm3); }
+  if(NEXTS.indexOf(f.nextVisit)<0) learnFarm(f.nextVisit);
+  store.records.push(r);
+  uploadRec(r);
+  var wasRo=store.lang==="ro";
+  store.big=false; store.lang="en";   // bigger writing and Romanian are for that one visitor only; back to normal English for the next person
+  save();
+  f={}; step=1; view="home"; render();
+  toast(wasRo ? (r.name+" înregistrat la "+hm(r.in)+". Dacă uitați, ieșirea se face automat la "+hm(r.plannedOut)+".") : ("Signed in "+r.name+" at "+hm(r.in)+". You will be signed out at "+hm(r.plannedOut)+" if you forget."));
+}
 
-  function load(){
-    try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.records)return migrate(s);}catch(e){}
-    try{var o=JSON.parse(localStorage.getItem(OLDKEY));if(o&&o.records){o.uploadUrl="";return migrate(o);}}catch(e){}
-    return migrate({site:"", uploadUrl:"", records:[]});
-  }
-  function migrate(s){ if(typeof s.uploadUrl!=='string'||!s.uploadUrl) s.uploadUrl='https://hook.eu1.make.com/tauuqts7s5j6rghh313rwlpup21torgd'; if(typeof s.staffPin!=='string'||!s.staffPin) s.staffPin='1379'; return s; }
-  function save(){localStorage.setItem(KEY,JSON.stringify(store));}
-  function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function nowISO(){return new Date().toISOString();}
-  function fmt(iso){if(!iso)return "";var d=new Date(iso);return d.toLocaleDateString('en-GB')+" "+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}
-  function fmtTime(iso){if(!iso)return "";return new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}
-  function onSite(){return store.records.filter(function(r){return !r.out;});}
-  function toast(msg){
-    var t=document.createElement('div'); t.className='toast'; t.textContent=msg;
-    document.body.appendChild(t); setTimeout(function(){ t.remove(); },3000);
-  }
-  function pendingCount(){return store.uploadUrl?store.records.filter(function(r){return !r.uploaded;}).length:0;}
-  // ----- name/company memory REMOVED 20 Aug 2026 -----
-  // The dropdown suggestion lists (memOpts) and the returning-visitor pre-fill
-  // (lastRecordByName) were taken out at Yvonne's request: the suggestion list had
-  // grown long enough that visitors were scrolling to the bottom of it, which was
-  // slower than typing. Every field is now typed fresh at every sign-in.
-
-  function setSite(){
-    document.getElementById('siteName').textContent = store.site ? ("Gate House — "+store.site) : "Gate House";
-    document.getElementById('onSiteCount').textContent = onSite().length+" on site";
-    var c=document.getElementById('cloudStatus');
-    if(!store.uploadUrl){ c.className='cloud idle'; c.textContent='Cloud: off'; }
-    else { var p=pendingCount(); if(p){ c.className='cloud off'; c.textContent=p+' to upload'; } else { c.className='cloud on'; c.textContent='Cloud: synced'; } }
-  }
-
-  // ---------- Router ----------
-  function render(){
-    if(view==='home'||view==='signin'||view==='onsite'){ staffUnlocked=false; } // visitor screens → re-lock staff areas
-    setSite();
-    var m=document.getElementById('main');
-    if(!store.site && view!=='settings'){ view='settings'; staffUnlocked=true; } // first-run setup
-    if(view==='home') m.innerHTML=vHome();
-    else if(view==='signin') m.innerHTML=vSignin();
-    else if(view==='onsite') m.innerHTML=vOnsite();
-    else if(view==='pin') m.innerHTML=vPinGate();
-    else if(view==='records') m.innerHTML=staffWrap(vRecords());
-    else m.innerHTML=staffWrap(vSettings());
-    wire();
-  }
-
-  function staffWrap(inner){
-    return '<div class="staffbar no-print">'+
-      '<button data-view="records" class="'+(view==='records'?'on':'')+'">Records</button>'+
-      '<button data-view="settings" class="'+(view==='settings'?'on':'')+'">Setup</button>'+
-      '<button data-act="home">Done</button>'+
-    '</div>'+inner;
-  }
-
-  // ---------- Home ----------
-  function vHome(){
-    var nums='';
-    STAFF.forEach(function(p){ nums+='<div><b>'+esc(p.name)+'</b> &nbsp;'+esc(p.tel)+'</div>'; });
-    var mapTile = MAPCFG[store.site]
-      ? '<button class="tile" data-act="map"><span class="ic">🗺️</span>View site map</button>'
-      : '<div class="tile" style="color:var(--grey);font-weight:400"><span class="ic">🗺️</span>Site map<br><span style="font-size:13px">(set up by staff)</span></div>';
-    return '<div class="home">'+
-      '<div class="home-hello">Welcome — please sign in or sign out</div>'+
-      '<div class="home-btns">'+
-        '<button class="big in" data-act="signin"><span class="ic">➡️</span>SIGN IN</button>'+
-        '<button class="big out" data-act="signout"><span class="ic">⬅️</span>SIGN OUT</button>'+
-      '</div>'+
-      '<div class="home-row">'+
-        mapTile+
-        '<div class="tile nums"><div class="lbl">Need help on site? Ring:</div>'+nums+'</div>'+
-      '</div>'+
-      '<button class="stafflink" data-act="staff">🔒 Staff — records &amp; settings</button>'+
-    '</div>';
-  }
-
-  // ---------- PIN gate ----------
-  function vPinGate(){
-    return '<div class="card" style="max-width:380px;margin:24px auto;text-align:center">'+
-      '<h2 style="margin-top:0">Staff access</h2>'+
-      '<p class="muted" style="font-size:15px">Enter the staff PIN to open records &amp; settings.</p>'+
-      '<input type="password" inputmode="numeric" id="pinInput" autocomplete="off" style="text-align:center;font-size:24px;letter-spacing:8px" placeholder="&bull;&bull;&bull;&bull;">'+
-      '<div class="btn-row" style="margin-top:14px">'+
-        '<button class="btn-ghost" data-act="home">Cancel</button>'+
-        '<button class="btn-primary" id="pinOk" style="width:auto;flex:1">Unlock</button>'+
-      '</div>'+
-      '<div class="field-note" id="pinMsg"></div>'+
-    '</div>';
-  }
-
-  // ---------- Sign out (on-site list) ----------
-  function vOnsite(){
-    var list=onSite();
-    var h='<button class="btn-ghost no-print" data-act="home" style="margin-bottom:12px">⬅ Home</button>'+
-          '<h2>Sign out — tap your name</h2>';
-    if(!list.length){
-      h+='<div class="empty">Nobody is signed in at the moment.</div>';
-      return h;
-    }
-    list.slice().reverse().forEach(function(r){
-      h+='<div class="card visitor-card">'+
-           '<div><div class="name">'+esc(r.name)+'</div>'+
-           '<div class="meta">'+esc(r.company||'—')+(r.vehicle?(' · '+esc(r.vehicle)):'')+'</div>'+
-           '<div class="meta">In: '+fmtTime(r.in)+(r.bioFlag?' · <span class="pill flag">BIOSECURITY CHECK</span>':'')+'</div></div>'+
-           '<button class="btn-out" data-out="'+r.id+'">Sign out</button>'+
-         '</div>';
-    });
-    return h;
-  }
-
-  function ynField(id,label,note){
-    return '<label>'+label+' <span class="req">*</span></label>'+
-      (note?'<div class="field-note">'+note+'</div>':'')+
-      '<div class="yn" data-yn="'+id+'">'+
-        '<button type="button" data-val="yes">Yes</button>'+
-        '<button type="button" data-val="no">No</button>'+
-      '</div>';
-  }
-
-  // ---------- Sign in form ----------
-  function vSignin(){
-    sig=null;
-    var driverOn = form.driver===true;
-    return '<button class="btn-ghost no-print" data-act="home" style="margin-bottom:12px">⬅ Home</button>'+
-      '<h2>Sign in</h2>'+
-      '<div class="card">'+
-        '<label class="drv" for="f_driver"><input type="checkbox" id="f_driver"'+(driverOn?' checked':'')+'>'+
-          '<span>Feed or hatchery driver<div class="sub">Ticks the Avara allowance — auto-fills &ldquo;refer to schedule&rdquo; for previous sites.</div></span></label>'+
-        '<label>Name <span class="req">*</span></label><input type="text" id="f_name" autocomplete="off">'+
-        '<label>Company / organisation</label><input type="text" id="f_company" autocomplete="off">'+
-        '<label>Business telephone number</label><input type="tel" id="f_phone" autocomplete="off">'+
-        '<label>Vehicle registration</label><input type="text" id="f_vehicle" autocomplete="off" style="text-transform:uppercase">'+
-        '<label>Reason for visit</label><input type="text" id="f_purpose" autocomplete="off">'+
-        '<label>Next site visit (if known)</label><input type="text" id="f_next" autocomplete="off">'+
-      '</div>'+
-      '<div class="card">'+
-        '<h2 style="margin-top:0">Biosecurity declaration</h2>'+
-        ynField('avian','Have you had any other avian or pig contact in the last 72 hours?','If yes, list the site(s) below — feed/hatchery drivers may write &ldquo;refer to schedule&rdquo;.')+
-        '<div class="subfield" id="sub_avian">'+
-          '<div class="field-note">List the site(s) visited in each 24-hour block (leave blank if none).</div>'+
-          '<label style="font-size:15px">Last 24 hours</label><input type="text" id="f_avian24" placeholder="Site(s)">'+
-          '<label style="font-size:15px">24&ndash;48 hours ago</label><input type="text" id="f_avian48" placeholder="Site(s)">'+
-          '<label style="font-size:15px">48&ndash;72 hours ago</label><input type="text" id="f_avian72" placeholder="Site(s)">'+
-        '</div>'+
-        ynField('poultry','Have you had contact with poultry in the last 7 days (14 days if you have been overseas)?','If yes, give the date and site name below.')+
-        '<div class="subfield" id="sub_poultry"><input type="text" id="f_poultrySite" placeholder="Date &amp; site name of last poultry contact"></div>'+
-        ynField('agree','Will you follow our site biosecurity — clean clothing and footwear, foot dips, hand hygiene, site PPE?','')+
-        ynField('birdarea','Will you be entering the bird area?','')+
-        '<div class="flag" id="bioWarn">⚠ <b>STOP — BIOSECURITY CHECK NEEDED.</b><br>Do <b>not</b> enter the site yet. The gate house may be unattended, so please ring for advice before going any further:<br>&nbsp;&nbsp;Andrew Thomas — 07506 154978<br>&nbsp;&nbsp;Lawson Thomas — 07949 207887<br>You can still complete and sign in below, but wait for the go-ahead before entering.</div>'+
-        '<div class="declaration">I confirm the information above is correct. I understand this is a poultry site and agree to follow all biosecurity instructions while on the premises.</div>'+
-        '<label>Signature</label>'+
-        '<div class="field-note">Sign with your finger.</div>'+
-        '<div class="sigwrap"><canvas id="sig" width="600" height="140"></canvas></div>'+
-        '<button type="button" class="btn-ghost no-print" id="sigClear" style="margin-top:8px;padding:10px 14px">Clear signature</button>'+
-      '</div>'+
-      '<button class="btn-primary" id="doSignin">Sign in &amp; stamp time</button>'+
-      '<div style="height:10px"></div>'+
-      '<button class="btn-ghost no-print" data-act="home" style="width:100%">Cancel</button>';
-  }
-
-  // ---------- Records (staff) ----------
-  function vRecords(){
-    var recs=store.records.slice().reverse();
-    var h='<h2>Visitor records</h2>'+
-      '<div class="btn-row no-print" style="margin-bottom:14px">'+
-        '<button class="btn-ghost" id="expCsv">⬇ Export CSV</button>'+
-        '<button class="btn-ghost" id="expJson">⬇ Backup (.json)</button>'+
-        '<button class="btn-ghost" id="doPrint">🖨 Print / PDF</button>'+
-      '</div>';
-    if(store.uploadUrl){
-      var p=pendingCount();
-      h+='<div class="muted no-print" style="font-size:14px;margin:-6px 0 12px">Auto-upload is on. '+(p?(p+' record(s) waiting to upload — will send when online. '):'All records uploaded. ')+'<a href="#" id="flushNow">Try now</a></div>';
-    }
-    if(!recs.length){ h+='<div class="empty">No records yet.</div>'; return h; }
-    h+='<div class="card" style="padding:6px"><div style="overflow-x:auto"><table><thead><tr>'+
-       '<th>Date</th><th>Name</th><th>Company</th><th>Vehicle</th><th>In</th><th>Out</th><th>Bio</th><th>Cloud</th></tr></thead><tbody>';
-    recs.forEach(function(r){
-      h+='<tr>'+
-        '<td>'+new Date(r.in).toLocaleDateString('en-GB')+'</td>'+
-        '<td>'+esc(r.name)+'</td>'+
-        '<td>'+esc(r.company||'')+'</td>'+
-        '<td>'+esc(r.vehicle||'')+'</td>'+
-        '<td>'+fmtTime(r.in)+'</td>'+
-        '<td>'+(r.out?fmtTime(r.out):'<span class="pill in">on site</span>')+'</td>'+
-        '<td>'+(r.bioFlag?'<span class="pill flag">check</span>':'ok')+'</td>'+
-        '<td>'+(!store.uploadUrl?'—':(r.uploaded?'<span class="pill up">sent</span>':'<span class="pill pend">pending</span>'))+'</td>'+
-      '</tr>';
-    });
-    h+='</tbody></table></div></div>';
-    h+='<div class="muted no-print" style="font-size:14px;margin-top:8px">Records are kept on this tablet and (if auto-upload is on) sent to the cloud. You can also Export CSV / Backup / Print at any time.</div>';
-    return h;
-  }
-
-  // ---------- Settings (staff) ----------
-  function vSettings(){
-    return '<h2>Set up this tablet</h2>'+
-      '<div class="card">'+
-        '<label>Which gate house is this tablet in?</label>'+
-        '<div class="setup-row">'+
-          '<select id="siteSel">'+
-            '<option value="">— choose —</option>'+
-            '<option value="Rhydimoor"'+(store.site==='Rhydimoor'?' selected':'')+'>Rhydimoor</option>'+
-            '<option value="Bainstree"'+(store.site==='Bainstree'?' selected':'')+'>Bainstree</option>'+
-          '</select>'+
-        '</div>'+
-        '<button class="btn-primary" id="saveSite">Save site</button>'+
-        '<div class="field-note">Set once when the tablet is installed. Each gate house keeps its own records and shows its own site map.</div>'+
-        '<div class="field-note" style="margin-top:10px"><b>App version:</b> '+esc(APP_VERSION)+'<div>If this does not match the version you expect, the tablet is still running an older copy &mdash; reload the page.</div></div>'+
-      '</div>'+
-      '<div class="card">'+
-        '<h2 style="margin-top:0">Automatic upload</h2>'+
-        '<label>Cloud upload link (webhook)</label>'+
-        '<input type="text" id="upUrl" autocomplete="off" placeholder="Paste the upload link here" value="'+esc(store.uploadUrl||'')+'">'+
-        '<div class="field-note">When set, every sign-in and sign-out is sent automatically to the cloud (and on into Dropbox). Leave blank to run fully offline with daily export instead.</div>'+
-        '<div class="btn-row" style="margin-top:10px">'+
-          '<button class="btn-ghost" id="saveUrl">Save link</button>'+
-        '</div>'+
-        '<div class="field-note" id="upMsg"></div>'+
-      '</div>'+
-      '<div class="card">'+
-        '<h2 style="margin-top:0">Daily routine</h2>'+
-        '<p class="muted" style="font-size:15px">1. Visitors sign in on arrival and sign out when they leave.<br>'+
-        '2. If auto-upload is on, records reach the cloud on their own — nothing to do.<br>'+
-        '3. For Avara or APHA, open <b>Records → Print / PDF</b> (or Export CSV) for a clean copy.</p>'+
-      '</div>'+
-      '<div class="card">'+
-        '<h2 style="margin-top:0">Data &amp; backup</h2>'+
-        '<p class="muted" style="font-size:15px">Records are stored on <b>this tablet</b> and uploaded if a link is set. '+store.records.length+' record(s) stored, '+pendingCount()+' waiting to upload.</p>'+
-        '<button class="btn-ghost" id="expJson2" style="width:100%;margin-bottom:8px">⬇ Download backup (.json)</button>'+
-        '<button class="btn-ghost" id="wipeAll" style="width:100%;border-color:var(--red);color:var(--red)">Erase ALL records on this tablet (start fresh)</button>'+
-        '<div class="field-note">For clearing test/dummy entries before going live. Download a backup first if in doubt. Does not touch anything already uploaded to Dropbox or the Sheet.</div>'+
-      '</div>'+
-      '<div class="card">'+
-        '<h2 style="margin-top:0">Staff PIN</h2>'+
-        '<p class="muted" style="font-size:15px">Protects Setup and Records from visitors. Default is <b>1379</b> — change it here and keep it to staff.</p>'+
-        '<input type="text" inputmode="numeric" id="pinSet" value="'+esc(store.staffPin)+'" style="max-width:160px;font-size:20px;letter-spacing:4px">'+
-        '<div><button class="btn-ghost" id="savePin" style="margin-top:8px">Save PIN</button></div>'+
-        '<div class="field-note">Visitors can still sign in and out without it.</div>'+
-      '</div>'+
-      '<div class="card"><p class="field-note">© 2026 Rhydimoor Farms Ltd. Visitor log — works offline; uploads when online.</p></div>';
-  }
-
-  // ---------- Instructions modal (shown every sign-in) ----------
-  function instItems(){
-    return [
-      '<b>Tell a member of staff you have arrived</b> before you enter.',
-      '<b>Complete and sign in on the tablet</b> — every box.',
-      '<b>Feed and hatchery drivers:</b> in the <b>previous sites visited</b> box you may write <b>&ldquo;refer to schedule&rdquo;</b> (Avara policy).',
-      '<b>Do not enter</b> if you have had <b>diarrhoea or other enteric illness in the last 48 hours</b>, or Salmonella, Campylobacter or flu-like symptoms.',
-      '<b>Declare</b> if you have been outside the UK in the last <b>14 days</b>, and the date you last had contact with poultry (within <b>7 days</b>).',
-      '<b>No</b> avian or pig contact in the last 72 hours without telling staff first.',
-      'Wear the <b>site clothing provided</b> — overalls, footwear / overshoes and dust mask. <b>Wash and sanitise hands</b> on arrival and before leaving.',
-      'Leave <b>vehicles outside</b> the bio-secure area unless essential; disinfect any vehicle that enters.',
-      '<b>No cameras</b> or mobile recording devices on site.',
-      '<b>No</b> unauthorised people, pets or other animals on site.',
-      'Keep <b>site gates locked</b> at all times.',
-      'If entering the <b>bird area</b>, follow all biosecurity.'
-    ];
-  }
-  function openInstructions(){
-    var lis=instItems().map(function(t){return '<li><span class="tk">&#10003;</span><span>'+t+'</span></li>';}).join('');
-    var ov=document.createElement('div'); ov.className='overlay'; ov.id='ovInst';
-    ov.innerHTML='<div class="modal">'+
-      '<div class="mhead"><div class="t">Visitor instructions</div><div class="s">This is a poultry site — please read before you enter</div></div>'+
-      '<div class="mbody"><ul class="inst">'+lis+'</ul>'+
-        '<div class="inst"><div class="stop">⚠ If the tablet flags a BIOSECURITY CHECK, do not enter — ring Andrew (07506 154978) or Lawson (07949 207887) for advice first.</div></div>'+
-        '<label class="ackrow" for="ackChk"><input type="checkbox" id="ackChk"><span>I have read and agree to follow these instructions</span></label>'+
-      '</div>'+
-      '<div class="mfoot">'+
-        '<button class="btn-ghost" id="instCancel">Cancel</button>'+
-        '<button class="btn-primary" id="instGo" disabled style="opacity:.5">Continue to sign-in</button>'+
-      '</div>'+
-    '</div>';
-    document.body.appendChild(ov);
-    var chk=ov.querySelector('#ackChk'), go=ov.querySelector('#instGo');
-    chk.onchange=function(){ go.disabled=!chk.checked; go.style.opacity=chk.checked?'1':'.5'; };
-    ov.querySelector('#instCancel').onclick=function(){ ov.remove(); };
-    go.onclick=function(){
-      if(!chk.checked) return;
-      ov.remove();
-      form={}; form.read='yes';   // fresh form, instructions acknowledged
-      view='signin'; render(); window.scrollTo(0,0);
-    };
-  }
-
-  // ---------- Map modal ----------
-  // Aerial photo from Google My Maps with our own always-visible labels drawn on top.
-  var MAPW=958, MAPH=910, MAPCOL={bin:"#0270c2",house:"#e65100",gate:"#1f8a3b",other:"#55595e",firstaid:"#1f8a3b",fire:"#c0392b"};
-  function openMap(){
-    var cfg=MAPCFG[store.site]; if(!cfg) return;
-    var sc=256*Math.pow(2,cfg.z);
-    function xpx(lng){return (lng+180)/360*sc;}
-    function ypx(lat){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*sc;}
-    function PX(lng){return MAPW/2 + xpx(lng)-xpx(cfg.clng);}
-    function PY(lat){return MAPH/2 + ypx(lat)-ypx(cfg.clat);}
-    var leads='', labs='';
-    cfg.pins.forEach(function(p){
-      var x=PX(p[1]),y=PY(p[2]),lx=x+p[4],ly=y+p[5];
-      leads+='<line x1="'+x+'" y1="'+y+'" x2="'+lx+'" y2="'+ly+'" stroke="#fff" stroke-width="1.4"/>'+
-             '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#fff" stroke="#333" stroke-width="0.8"/>';
-      labs+='<div style="position:absolute;left:'+lx+'px;top:'+ly+'px;transform:translate(-50%,-50%);'+
-            'font:700 14px Arial;color:#fff;background:'+MAPCOL[p[3]]+';padding:2px 7px;border-radius:11px;'+
-            'white-space:nowrap;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.6)">'+esc(p[0])+'</div>';
-    });
-    var scale=Math.min(1,(Math.min(window.innerWidth,640)-24)/MAPW);
-    var ov=document.createElement('div'); ov.className='overlay'; ov.id='ovMap';
-    ov.innerHTML='<div class="modal">'+
-      '<div class="mhead"><div class="t">'+esc(store.site)+' — site map</div><div class="s">Houses, feed bins &amp; sign-in · needs wifi to load</div></div>'+
-      '<div class="mbody" style="padding:10px;max-height:none">'+
-        '<div style="width:'+(MAPW*scale)+'px;height:'+(MAPH*scale)+'px;margin:0 auto;overflow:hidden">'+
-          '<div style="position:relative;width:'+MAPW+'px;height:'+MAPH+'px;transform:scale('+scale+');transform-origin:top left">'+
-            '<iframe src="https://www.google.com/maps/d/embed?mid='+cfg.mid+'&ll='+cfg.clat+','+cfg.clng+'&z='+cfg.z+'" width="'+MAPW+'" height="'+MAPH+'" style="border:0;display:block;pointer-events:none"></iframe>'+
-            '<svg width="'+MAPW+'" height="'+MAPH+'" style="position:absolute;left:0;top:0;pointer-events:none">'+leads+'</svg>'+
-            labs+
-          '</div>'+
-        '</div>'+
-        '<div class="field-note" style="text-align:center;margin-top:8px">Orange = houses &middot; blue = feed bins &middot; green = sign in'+(store.site==="Bainstree"?' / first aid &middot; red = fire assembly':'')+'</div>'+
-      '</div>'+
-      '<div class="mfoot">'+
-        '<button class="btn-primary" id="mapClose">Close map</button>'+
-      '</div>'+
-    '</div>';
-    document.body.appendChild(ov);
-    ov.querySelector('#mapClose').onclick=function(){ ov.remove(); };
-  }
-
-  // ---------- Signature pad ----------
-  function initSig(){
-    var c=document.getElementById('sig'); if(!c) return;
-    var ctx=c.getContext('2d');
-    var ratio=window.devicePixelRatio||1, rect=c.getBoundingClientRect();
-    c.width=Math.round(rect.width*ratio); c.height=Math.round(140*ratio);
-    ctx.scale(ratio,ratio); ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.strokeStyle='#1d241f';
-    sig={c:c,ctx:ctx,drawing:false,empty:true,rect:rect};
-    function pos(e){ var r=c.getBoundingClientRect(); var t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; }
-    function start(e){ e.preventDefault(); sig.drawing=true; sig.empty=false; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }
-    function move(e){ if(!sig.drawing)return; e.preventDefault(); var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }
-    function end(){ sig.drawing=false; }
-    c.addEventListener('mousedown',start); c.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
-    c.addEventListener('touchstart',start,{passive:false}); c.addEventListener('touchmove',move,{passive:false}); c.addEventListener('touchend',end);
-    var clr=document.getElementById('sigClear'); if(clr) clr.onclick=function(){ ctx.clearRect(0,0,c.width,c.height); sig.empty=true; };
-  }
-  function sigData(){ if(!sig||sig.empty) return ""; try{return sig.c.toDataURL('image/png');}catch(e){return "";} }
-
-  // ---------- Y/N helper ----------
-  function setYN(id,val){
-    form[id]=val;
-    var g=document.querySelector('[data-yn="'+id+'"]'); if(!g) return;
-    g.querySelectorAll('button').forEach(function(x){ x.className = (x.dataset.val===val)?(val==='yes'?'on-yes':'on-no'):''; });
-  }
-
-  // ---------- Wiring ----------
-  function wire(){
-    // action buttons (home / signin / signout / map / staff / back)
-    document.querySelectorAll('[data-act]').forEach(function(b){
-      b.onclick=function(){
-        var a=b.dataset.act;
-        if(a==='home'){ staffUnlocked=false; view='home'; render(); window.scrollTo(0,0); }
-        else if(a==='signin'){ openInstructions(); }
-        else if(a==='signout'){ view='onsite'; render(); window.scrollTo(0,0); }
-        else if(a==='map'){ openMap(); }
-        else if(a==='staff'){ pendingView='records'; view='pin'; render(); window.scrollTo(0,0); }
-      };
-    });
-    // staff sub-nav (records / settings) — gated behind the PIN
-    document.querySelectorAll('[data-view]').forEach(function(b){
-      b.onclick=function(){
-        var target=b.dataset.view;
-        if(!staffUnlocked && !(target==='settings' && !store.site)){ pendingView=target; view='pin'; render(); window.scrollTo(0,0); return; }
-        view=target; render(); window.scrollTo(0,0);
-      };
-    });
-    document.querySelectorAll('[data-out]').forEach(function(b){
-      b.onclick=function(){
-        var r=store.records.filter(function(x){return x.id===b.dataset.out;})[0];
-        if(!r) return;
-        if(b.dataset.armed!=='1'){
-          b.dataset.armed='1'; b.textContent='Tap again to confirm';
-          setTimeout(function(){ if(b.dataset){ b.dataset.armed='0'; b.textContent='Sign out'; } },4000);
-          return;
-        }
-        r.out=nowISO(); r.uploaded=false; save(); uploadRec(r);
-        view='home'; render(); window.scrollTo(0,0);   // back to the SIGN IN / SIGN OUT home screen
-        toast('Signed out '+r.name+' at '+fmtTime(r.out));
-      };
-    });
-    document.querySelectorAll('[data-yn]').forEach(function(g){
-      var id=g.dataset.yn;
-      g.querySelectorAll('button').forEach(function(btn){
-        btn.onclick=function(){ setYN(id,btn.dataset.val); toggleSub('avian','sub_avian'); toggleSub('poultry','sub_poultry'); checkBio(); };
-      });
-    });
-    // driver tick — auto-fills "refer to schedule" into the previous-sites box
-    var drv=document.getElementById('f_driver');
-    if(drv) drv.onchange=function(){
-      form.driver=drv.checked;
-      if(drv.checked){
-        setYN('avian','yes'); toggleSub('avian','sub_avian');
-        var a=document.getElementById('f_avian24'); if(a && !a.value) a.value='refer to schedule';
-      } else {
-        var a2=document.getElementById('f_avian24'); if(a2 && a2.value==='refer to schedule') a2.value='';
-      }
-      checkBio();
-    };
-    if(document.getElementById('sig')) initSig();
-    var ds=document.getElementById('doSignin'); if(ds) ds.onclick=doSignin;
-    // PIN gate
-    var pinOk=document.getElementById('pinOk');
-    if(pinOk) pinOk.onclick=function(){
-      var v=(document.getElementById('pinInput').value||'').trim();
-      if(v===store.staffPin){ staffUnlocked=true; view=pendingView||'records'; pendingView=null; render(); window.scrollTo(0,0); }
-      else { var pm=document.getElementById('pinMsg'); if(pm) pm.textContent='Incorrect PIN — try again.'; var pi=document.getElementById('pinInput'); if(pi){ pi.value=''; pi.focus(); } }
-    };
-    var pinIn=document.getElementById('pinInput');
-    if(pinIn){ pinIn.focus(); pinIn.onkeydown=function(e){ if(e.key==='Enter'&&pinOk) pinOk.onclick(); }; }
-    var savePin=document.getElementById('savePin');
-    if(savePin) savePin.onclick=function(){ var v=(document.getElementById('pinSet').value||'').trim(); if(v.length<3){ toast('Use at least 3 digits.'); return; } store.staffPin=v; save(); toast('Staff PIN updated.'); };
-    var ec=document.getElementById('expCsv'); if(ec) ec.onclick=exportCsv;
-    var ej=document.getElementById('expJson'); if(ej) ej.onclick=exportJson;
-    var ej2=document.getElementById('expJson2'); if(ej2) ej2.onclick=exportJson;
-    var dp=document.getElementById('doPrint'); if(dp) dp.onclick=function(){window.print();};
-    var fn=document.getElementById('flushNow'); if(fn) fn.onclick=function(e){e.preventDefault();flushQueue(true);};
-    var ss=document.getElementById('saveSite'); if(ss) ss.onclick=function(){
-      store.site=document.getElementById('siteSel').value; save();
-      if(store.site){ staffUnlocked=true; view='home'; } render();
-    };
-    var wa=document.getElementById('wipeAll'); if(wa) wa.onclick=function(){
-      if(wa.dataset.armed!=='1'){
-        wa.dataset.armed='1'; wa.textContent='Tap again to ERASE everything';
-        setTimeout(function(){ if(wa.dataset){ wa.dataset.armed='0'; wa.textContent='Erase ALL records on this tablet (start fresh)'; } },5000);
-        return;
-      }
-      store.records=[]; save(); render(); toast('All records on this tablet erased.');
-    };
-    var su=document.getElementById('saveUrl'); if(su) su.onclick=function(){
-      store.uploadUrl=(document.getElementById('upUrl').value||'').trim(); save();
-      var m=document.getElementById('upMsg'); if(m) m.textContent=store.uploadUrl?'Saved. Auto-upload is on.':'Saved. Auto-upload is off (offline mode).';
-      flushQueue(); setSite();
-    };
-    // "Send test" removed: a test ping carries no visitor file and crashes the Dropbox step.
-  }
-
-  function toggleSub(ynId,subId){
-    var s=document.getElementById(subId); if(!s)return;
-    s.classList.toggle('show', form[ynId]==='yes');
-  }
-
-  function checkBio(){
-    var warn=document.getElementById('bioWarn'); if(!warn)return;
-    warn.style.display = bioFlagFrom(form)?'block':'none';
-  }
-  function bioFlagFrom(f){
-    // Scheduled feed/hatchery drivers' previous-site visits are pre-managed by Avara,
-    // so the driver tick alone does not raise a STOP. All other triggers still apply.
-    var avianFlag = (f.avian==='yes') && !f.driver;
-    return avianFlag || (f.poultry==='yes')||(f.read==='no')||(f.agree==='no');
-  }
-
-  function doSignin(){
-    var name=(document.getElementById('f_name').value||'').trim();
-    if(!name){toast('Please enter the name.');return;}
-    if(!form.avian||!form.poultry||!form.agree||!form.birdarea){toast('Please answer the biosecurity questions.');return;}
-    if(form.read!=='yes'){toast('Please read the visitor instructions first.');return;}
-    var rec={
-      id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-      site:store.site,
-      name:name,
-      company:(document.getElementById('f_company').value||'').trim(),
-      phone:(document.getElementById('f_phone').value||'').trim(),
-      vehicle:(document.getElementById('f_vehicle').value||'').trim().toUpperCase(),
-      purpose:(document.getElementById('f_purpose').value||'').trim(),
-      nextVisit:(document.getElementById('f_next').value||'').trim(),
-      avian72:form.avian,
-      avianSites24:(document.getElementById('f_avian24')?document.getElementById('f_avian24').value.trim():''),
-      avianSites48:(document.getElementById('f_avian48')?document.getElementById('f_avian48').value.trim():''),
-      avianSites72:(document.getElementById('f_avian72')?document.getElementById('f_avian72').value.trim():''),
-      poultry7:form.poultry, poultrySite:(document.getElementById('f_poultrySite')?document.getElementById('f_poultrySite').value.trim():''),
-      instructionsRead:form.read, agree:form.agree, birdArea:form.birdarea,
-      signature:sigData(),
-      bioFlag:bioFlagFrom(form),
-      appVersion:APP_VERSION,
-      in:nowISO(), out:null, uploaded:false
-    };
-    store.records.push(rec); save(); uploadRec(rec);
-    view='home'; form={}; render(); window.scrollTo(0,0);
-    toast('Signed in '+name+' at '+fmtTime(rec.in));
-  }
-
-  // ---------- Auto-upload ----------
-  function cardFileName(r){
-    var d=new Date(r.in); function p(n){return (n<10?'0':'')+n;}
-    var slug=(r.name||'visitor').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'_'+slug+'.html';
-  }
-  function buildCard(r){
-    function row(l,v){return '<tr><td class="l">'+l+'</td><td class="v">'+(esc(v)||'&mdash;')+'</td></tr>';}
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
-      '<title>Visitor record &mdash; '+esc(r.name)+' &mdash; '+esc(r.site)+' &mdash; '+new Date(r.in).toLocaleDateString('en-GB')+'</title>'+
-      '<style>body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d241f;background:#f1f3f1;margin:0;padding:20px}'+
-      '.card{max-width:640px;margin:0 auto;background:#fff;border:1px solid #d4dbd5;border-radius:10px;overflow:hidden}'+
-      '.head{background:#2f6b35;color:#fff;padding:16px 20px}.head h1{margin:0;font-size:19px}.head p{margin:3px 0 0;font-size:13px;opacity:.9}'+
-      '.body{padding:8px 20px 18px}'+
-      '.flagbar{background:#fdecea;border:1.5px solid #b23b3b;color:#b23b3b;border-radius:8px;padding:9px 12px;margin:12px 0 4px;font-size:14px;font-weight:700}'+
-      'h2{font-size:13px;color:#5b6660;text-transform:uppercase;letter-spacing:.4px;margin:18px 0 6px}'+
-      'table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:6px 0;border-bottom:1px solid #eef1ee;vertical-align:top}'+
-      'td.l{color:#5b6660;width:46%}td.v{font-weight:600}'+
-      '.sig{border:1.5px dashed #d4dbd5;border-radius:8px;padding:8px;margin-top:6px;text-align:center}.sig img{max-width:280px;height:auto}'+
-      '.foot{padding:12px 20px;border-top:1px solid #e2e8e3;font-size:11.5px;color:#5b6660}'+
-      '@media print{body{background:#fff;padding:0}.card{border:0;max-width:100%}}</style></head><body><div class="card">'+
-      '<div class="head"><h1>Visitor record &mdash; '+esc(r.name)+'</h1>'+
-      '<p>'+esc(r.site)+' &middot; '+new Date(r.in).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+
-      ' &middot; in '+fmtTime(r.in)+(r.out?(' &middot; out '+fmtTime(r.out)):' &middot; STILL ON SITE')+' &middot; record '+esc(r.id)+'</p></div>'+
-      '<div class="body">'+
-      (r.bioFlag?'<div class="flagbar">&#9888; BIOSECURITY CHECK was required for this visit</div>':'')+
-      '<h2>Visitor</h2><table>'+
-      row('Name',r.name)+row('Company / organisation',r.company)+row('Business telephone',r.phone)+
-      row('Vehicle registration',r.vehicle)+row('Reason for visit',r.purpose)+row('Next site visit (if known)',r.nextVisit)+
-      '</table><h2>Biosecurity declaration</h2><table>'+
+// ---------- Upload to Make, then Dropbox and the Google Sheet ----------
+// ⛔ Make scenario 6162443 maps these 25 field names to Dropbox and the Sheet's Master tab by name.
+// Keep EXACTLY these names, in this form. New questions go into the visit card (cardHtml), not new fields,
+// so Make, Dropbox and the Sheet need no change. The 2026-08-26a app sent the same 25.
+function fmt(iso){ if(!iso) return ""; var d=new Date(iso); return d.toLocaleDateString("en-GB")+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); }
+function pendingCount(){ return store.uploadUrl?store.records.filter(function(r){return !r.uploaded;}).length:0; }
+function cardFileName(r){
+  var d=new Date(r.in); function p(n){return (n<10?"0":"")+n;}
+  var slug=(r.name||"visitor").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+"_"+slug+".html";
+}
+function isNew(r){ return r.farms72!==undefined; }   // made by this version (old records keep their old layout)
+function buildCard(r){
+  function row(l,v){return '<tr><td class="l">'+l+'</td><td class="v">'+(esc(v)||'&mdash;')+'</td></tr>';}
+  var outTxt = r.out ? (' &middot; out '+hm(r.out)+(r.outAuto?' (signed out automatically)':'')) : ' &middot; STILL ON SITE';
+  var bio = isNew(r) ?
+      row('Sickness, diarrhoea or flu-like symptoms, last 48 hours',r.ill48)+
+      row('Last three farms, last 72 hours',r.farms72)+
+      row('Avian or pig contact, last 72 hours',r.avian72)+
+      row('Poultry contact, last 7 days (14 if overseas)',r.poultry7+(r.poultrySite?(', '+r.poultrySite):''))+
+      row('Camera or recording equipment',r.camera+(r.cameraWhat?(', '+r.cameraWhat):''))+
+      row('Photo ID',r.idType)+
+      row('Site rules read and agreed',r.instructionsRead)+
+      row('Entered bird area',r.birdArea)
+    :
       row('Avian or pig contact, last 72 hours',r.avian72)+
       row('&nbsp;&nbsp;Sites &mdash; last 24 hours',r.avianSites24)+
       row('&nbsp;&nbsp;Sites &mdash; 24&ndash;48 hours ago',r.avianSites48)+
       row('&nbsp;&nbsp;Sites &mdash; 48&ndash;72 hours ago',r.avianSites72)+
-      row('Poultry contact, last 7 days (14 if overseas)',r.poultry7+(r.poultrySite?(' &mdash; '+r.poultrySite):''))+
+      row('Poultry contact, last 7 days (14 if overseas)',r.poultry7+(r.poultrySite?(', '+r.poultrySite):''))+
       row('Enteric disease &amp; visitor instructions read',r.instructionsRead)+
       row('Agreed to site biosecurity',r.agree)+
-      row('Entered bird area',r.birdArea)+
-      '</table><h2>Times</h2><table>'+
-      row('Time in',fmt(r.in))+row('Time out',r.out?fmt(r.out):'still on site')+
-      '</table><h2>Signed declaration</h2>'+
-      '<p style="font-size:13px;color:#5b6660;margin:4px 0 0">I confirm the information above is correct. I understand this is a poultry site and agree to follow all biosecurity instructions while on the premises.</p>'+
-      '<div class="sig">'+(r.signature?('<img src="'+r.signature+'" alt="Visitor signature">'):'<span style="color:#5b6660;font-size:13px">No signature captured</span>')+'</div>'+
-      '</div><div class="foot">Rhydimoor Farms Ltd &middot; Gate house visitor record &middot; generated automatically from the sign-in tablet'+(r.appVersion?(' &middot; app '+esc(r.appVersion)):'')+'</div>'+
-      '</div></body></html>';
+      row('Entered bird area',r.birdArea);
+  var times = row('Time in',fmt(r.in))+
+      (isNew(r)?row('Planned stay (signs out on its own after)',r.stayMinutes?(r.stayMinutes/60+' hour'+(r.stayMinutes===60?'':'s')):''):'')+
+      row('Time out',r.out?(fmt(r.out)+(r.outAuto?' (signed out automatically)':'')):'still on site');
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
+    '<title>Visitor record &mdash; '+esc(r.name)+' &mdash; '+esc(r.site)+' &mdash; '+new Date(r.in).toLocaleDateString('en-GB')+'</title>'+
+    '<style>body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d241f;background:#f1f3f1;margin:0;padding:20px}'+
+    '.card{max-width:640px;margin:0 auto;background:#fff;border:1px solid #d4dbd5;border-radius:10px;overflow:hidden}'+
+    '.head{background:#2f6b35;color:#fff;padding:16px 20px}.head h1{margin:0;font-size:19px}.head p{margin:3px 0 0;font-size:13px;opacity:.9}'+
+    '.body{padding:8px 20px 18px}'+
+    '.flagbar{background:#fdecea;border:1.5px solid #b23b3b;color:#b23b3b;border-radius:8px;padding:9px 12px;margin:12px 0 4px;font-size:14px;font-weight:700}'+
+    'h2{font-size:13px;color:#5b6660;text-transform:uppercase;letter-spacing:.4px;margin:18px 0 6px}'+
+    'table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:6px 0;border-bottom:1px solid #eef1ee;vertical-align:top}'+
+    'td.l{color:#5b6660;width:46%}td.v{font-weight:600}'+
+    '.sig{border:1.5px dashed #d4dbd5;border-radius:8px;padding:8px;margin-top:6px;text-align:center}.sig img{max-width:280px;height:auto}'+
+    '.foot{padding:12px 20px;border-top:1px solid #e2e8e3;font-size:11.5px;color:#5b6660}'+
+    '@media print{body{background:#fff;padding:0}.card{border:0;max-width:100%}}</style></head><body><div class="card">'+
+    '<div class="head"><h1>Visitor record &mdash; '+esc(r.name)+'</h1>'+
+    '<p>'+esc(r.site)+' &middot; '+new Date(r.in).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+
+    ' &middot; in '+hm(r.in)+outTxt+' &middot; record '+esc(r.id)+'</p></div>'+
+    '<div class="body">'+
+    (r.bioFlag?'<div class="flagbar">&#9888; BIOSECURITY CHECK was required for this visit</div>':'')+
+    '<h2>Visitor</h2><table>'+
+    row('Name',r.name)+row('Company / organisation',r.company)+row('Business telephone',r.phone)+
+    row('Vehicle registration',r.vehicle)+row('Reason for visit',r.purpose)+row('Next site visit (if known)',r.nextVisit)+
+    '</table><h2>Biosecurity declaration</h2><table>'+bio+
+    '</table><h2>Times</h2><table>'+times+
+    '</table><h2>Signed declaration</h2>'+
+    '<p style="font-size:13px;color:#5b6660;margin:4px 0 0">I confirm the information above is correct. I understand this is a poultry site and agree to follow all biosecurity instructions while on the premises.</p>'+
+    '<div class="sig">'+(r.signature?('<img src="'+r.signature+'" alt="Visitor signature">'):'<span style="color:#5b6660;font-size:13px">No signature captured</span>')+'</div>'+
+    '</div><div class="foot">Rhydimoor Farms Ltd &middot; Gate house visitor record &middot; generated automatically from the sign-in tablet'+(r.appVersion?(' &middot; app '+esc(r.appVersion)):'')+'</div>'+
+    '</div></body></html>';
+}
+function payload(r){
+  var n=isNew(r);
+  var s24 = n ? (r.farms72==="refer to schedule"?"refer to schedule":(r.farm1||"")) : (r.avianSites24||"");
+  return {
+    id:r.id, site:r.site, date:new Date(r.in).toLocaleDateString("en-GB"),
+    name:r.name, company:r.company, phone:r.phone, vehicle:r.vehicle, purpose:r.purpose,
+    nextVisit:r.nextVisit,
+    avianPig72h:r.avian72, avianPigSitesLast24h:s24, avianPigSites24to48h:n?(r.farm2||""):(r.avianSites48||""), avianPigSites48to72h:n?(r.farm3||""):(r.avianSites72||""),
+    poultry7or14d:r.poultry7, poultrySite:r.poultrySite,
+    instructionsRead:r.instructionsRead, agreedBiosecurity:r.agree, enteredBirdArea:r.birdArea,
+    biosecurityFlag:r.bioFlag?"CHECK":"ok",
+    timeIn:fmt(r.in), timeOut:r.out?fmt(r.out):"", onSite:!r.out,
+    signature:r.signature||"",
+    fileName:cardFileName(r),
+    cardHtml:buildCard(r)
+  };
+}
+function post(url,obj){
+  var body=new URLSearchParams();
+  Object.keys(obj).forEach(function(k){ var v=obj[k]; body.append(k, v==null?"":String(v)); });
+  return fetch(url,{method:"POST",mode:"no-cors",body:body});
+}
+// A record already on its way is not sent again, so one sign in or sign out never makes two Sheet rows.
+var sending={};
+function uploadRec(r){
+  if(!store.uploadUrl) return;
+  if(r.sigTrimmed) { r.uploaded=true; return; }   // never overwrite a Dropbox card with a copy that has lost its signature
+  if(sending[r.id]) return;
+  sending[r.id]=true;
+  var stamp=r.out||"in";
+  post(store.uploadUrl,payload(r)).then(function(){
+    delete sending[r.id];
+    if((r.out||"in")===stamp){ r.uploaded=true; r.uploadedAt=new Date().toISOString(); save(); }
+    else uploadRec(r);   // signed out while the sign in was still sending: send the sign out too
+    top(); if(view==="staff") render();
+  }).catch(function(){ delete sending[r.id]; /* offline: stays waiting, tried again every minute */ });
+}
+function flushQueue(force){
+  if(!store.uploadUrl) return;
+  if(!force && !navigator.onLine) return;
+  store.records.forEach(function(r){ if(!r.uploaded) uploadRec(r); });
+}
+window.addEventListener("online",function(){ flushQueue(true); });
+setInterval(function(){ flushQueue(false); },60000);
+
+// ---------- Did you mean? ----------
+// Before moving on, any farm typed but not picked from the list is checked against the list.
+// If it looks like a known farm, the visitor is asked once: tap the right one, or keep what they typed.
+function farmFields(){
+  var out=[];
+  if(step===2 && f.nextVisit && NEXTS.indexOf(f.nextVisit)<0) out.push("nextVisit");
+  if(step===3 && f.farmsMode==="list") ["farm1","farm2","farm3"].forEach(function(k){ if(f[k]) out.push(k); });
+  return out;
+}
+function askFarm(){
+  f._kept=f._kept||{};
+  var keys=farmFields();
+  for(var i=0;i<keys.length;i++){
+    var key=keys[i], v=f[key], same=isSameAsKnown(v);
+    if(same){ f[key]=same; continue; }   // "tp1" or "tycastle" is just tidied to T P One or Ty Castle, no question asked
+    var opts=didYouMean(v);
+    if(!opts.length || f._kept[v.toLowerCase()]) continue;
+    var box=document.createElement("div"); box.className="dym";
+    box.innerHTML='<div class="dymin"><div class="q" style="margin-top:0">'+esc(T("You typed"))+' “'+esc(v)+'”. '+esc(T("Did you mean:"))+'</div>'+
+      opts.map(function(n,j){return '<button type="button" class="pick" data-j="'+j+'">'+esc(n)+'</button>';}).join("")+
+      '<button type="button" class="keep">'+esc(T("No, keep what I typed"))+'</button></div>';
+    document.body.appendChild(box);
+    box.querySelectorAll(".pick").forEach(function(b){ b.onclick=function(){ f[key]=opts[+b.dataset.j]; box.remove(); var y=window.scrollY; render(); window.scrollTo(0,y); $("next").click(); }; });
+    box.querySelector(".keep").onclick=function(){ f._kept[v.toLowerCase()]=1; box.remove(); $("next").click(); };
+    return true;
   }
-  function payload(r){
-    return {
-      id:r.id, site:r.site, date:new Date(r.in).toLocaleDateString('en-GB'),
-      name:r.name, company:r.company, phone:r.phone, vehicle:r.vehicle, purpose:r.purpose,
-      nextVisit:r.nextVisit,
-      avianPig72h:r.avian72, avianPigSitesLast24h:r.avianSites24||'', avianPigSites24to48h:r.avianSites48||'', avianPigSites48to72h:r.avianSites72||'',
-      poultry7or14d:r.poultry7, poultrySite:r.poultrySite,
-      instructionsRead:r.instructionsRead, agreedBiosecurity:r.agree, enteredBirdArea:r.birdArea,
-      biosecurityFlag:r.bioFlag?'CHECK':'ok',
-      timeIn:fmt(r.in), timeOut:r.out?fmt(r.out):'', onSite:!r.out,
-      signature:r.signature||'',
-      fileName:cardFileName(r),
-      cardHtml:buildCard(r)
+  return false;
+}
+
+// ---------- Signature ----------
+function initSig(){
+  var c=$("sig"); if(!c) return;
+  var ctx=c.getContext("2d"), ratio=window.devicePixelRatio||1, rect=c.getBoundingClientRect();
+  c.width=Math.round(rect.width*ratio); c.height=Math.round(rect.height*ratio);
+  ctx.scale(ratio,ratio); ctx.lineWidth=2.6; ctx.lineCap="round"; ctx.strokeStyle="#141a16";
+  sig={c:c,ctx:ctx,down:false,empty:true};
+  function p(e){var b=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return {x:t.clientX-b.left,y:t.clientY-b.top};}
+  function s(e){e.preventDefault();sig.down=true;sig.empty=false;var q=p(e);ctx.beginPath();ctx.moveTo(q.x,q.y);}
+  function mv(e){if(!sig.down)return;e.preventDefault();var q=p(e);ctx.lineTo(q.x,q.y);ctx.stroke();}
+  function en(){sig.down=false;}
+  c.addEventListener("mousedown",s);c.addEventListener("mousemove",mv);window.addEventListener("mouseup",en);
+  c.addEventListener("touchstart",s,{passive:false});c.addEventListener("touchmove",mv,{passive:false});c.addEventListener("touchend",en);
+  $("sigClear").onclick=function(){ctx.clearRect(0,0,c.width,c.height);sig.empty=true;};
+}
+
+// ---------- Wiring ----------
+function wire(){
+  document.querySelectorAll("[data-go]").forEach(function(b){ b.onclick=function(){
+    var g=b.dataset.go;
+    if(g==="in"){ f={stay:"60"}; step=1; }
+    if(g==="home"){ staffOK=false; }
+    view=g; render();
+  };});
+  document.querySelectorAll("[data-chip]").forEach(function(b){ b.onclick=function(){
+    grab(); f[b.dataset.chip]=b.dataset.v;
+    if(b.dataset.chip==="purpose"){ if(isDriver()){ f.avian="yes"; f.poultry="yes"; f.poultrySite="refer to schedule"; f.farmsMode="schedule"; f._auto=true; } else { if(f.farmsMode==="schedule") f.farmsMode=""; if(f._auto){ delete f.avian; delete f.poultry; delete f.poultrySite; f._auto=false; } } }
+    var y=window.scrollY; render(); window.scrollTo(0,y);
+  };});
+  document.querySelectorAll("[data-yn]").forEach(function(g){ g.querySelectorAll("button").forEach(function(b){ b.onclick=function(){
+    grab(); f[g.dataset.yn]=b.dataset.v; var y=window.scrollY; render(); window.scrollTo(0,y);
+    var st=$("stop"); if(st){ st.classList.toggle("show",stopNeeded()); }
+  };});});
+  document.querySelectorAll("[data-nx]").forEach(function(b){ b.onclick=function(){ grab(); f.nextVisit=b.dataset.nx; var y=window.scrollY; render(); window.scrollTo(0,y); };});
+  document.querySelectorAll("[data-farms]").forEach(function(b){ b.onclick=function(){ grab(); f.farmsMode=b.dataset.farms; var y=window.scrollY; render(); window.scrollTo(0,y); };});
+  var st=$("stop"); if(st) st.classList.toggle("show",stopNeeded());
+  // name suggestions
+  var nm=$("i_name"), sg=$("sugg");
+  if(nm&&sg){
+    var show=function(){
+      var list=matches(nm.value);
+      if(!list.length || (list.length===1 && list[0].name.toLowerCase()===nm.value.trim().toLowerCase())){ sg.className="sugg"; sg.innerHTML=""; return; }
+      sg.innerHTML=list.map(function(r,i){return '<button type="button" data-i="'+i+'"><b>'+esc(r.name)+'</b><span>'+esc(r.company||"")+(r.vehicle?" · "+esc(r.vehicle):"")+'</span></button>';}).join("");
+      sg.className="sugg show";
+      sg.querySelectorAll("button").forEach(function(b){ b.onclick=function(){
+        var r=list[+b.dataset.i];
+        f.name=r.name; f.company=r.company||""; f.phone=r.phone||""; f.vehicle=r.vehicle||"";
+        if(r.purpose && REASONS.some(function(x){return x.v===r.purpose;})) f.purpose=r.purpose; if(isDriver()){ f.avian="yes"; f.poultry="yes"; f.poultrySite="refer to schedule"; f.farmsMode="schedule"; f._auto=true; }
+        render(); toast(T("Check your details are right, then tap Next."));
+      };});
     };
+    nm.oninput=show;
   }
-  function post(url,obj){
-    var body=new URLSearchParams();
-    Object.keys(obj).forEach(function(k){ var v=obj[k]; body.append(k, v==null?'':String(v)); });
-    return fetch(url,{method:'POST',mode:'no-cors',body:body});
-  }
-  function uploadRec(r){
-    if(!store.uploadUrl){ return; }
-    post(store.uploadUrl,payload(r)).then(function(){
-      r.uploaded=true; r.uploadedAt=nowISO(); save(); setSite(); if(view==='records')render();
-    }).catch(function(){ /* offline / unreachable — stays pending, retries later */ });
-  }
-  function flushQueue(force){
-    if(!store.uploadUrl) return;
-    if(!force && !navigator.onLine) return;
-    store.records.forEach(function(r){ if(!r.uploaded) uploadRec(r); });
-  }
+  ["i_f1","i_f2","i_f3","i_next"].forEach(function(id){
+    var inp=$(id), box=$("sg_"+id); if(!inp||!box) return;
+    inp.oninput=function(){
+      if(id==="i_next" && inp.value.trim()) { f.nextVisit=inp.value.trim(); document.querySelectorAll("[data-nx]").forEach(function(b){b.classList.remove("on");}); }
+      var list=farmMatches(inp.value);
+      if(!list.length || (list.length===1 && list[0]===inp.value.trim())){ box.className="sugg"; box.innerHTML=""; return; }
+      box.innerHTML=list.map(function(n,i){return '<button type="button" data-i="'+i+'"><b>'+esc(n)+'</b></button>';}).join("");
+      box.className="sugg show";
+      box.querySelectorAll("button").forEach(function(b){ b.onclick=function(){ inp.value=list[+b.dataset.i]; box.className="sugg"; box.innerHTML=""; grab(); }; });
+    };
+  });
+  var back=$("back"); if(back) back.onclick=function(){ grab(); if(step===1){view="home";f={};} else step--; render(); };
+  var next=$("next"); if(next) next.onclick=function(){
+    grab(); var e=check(); if(e){ toast(T(e)); return; }
+    if(askFarm()) return;
+    if(step<4){ step++; render(); } else finish();
+  };
+  if($("sig")) initSig();
+  var a=$("i_ack"); if(a) a.onchange=function(){ f.read=a.checked?"yes":""; };
+  document.querySelectorAll("[data-out]").forEach(function(b){ b.onclick=function(){
+    if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent=T("Tap again"); setTimeout(function(){ if(b.isConnected){b.classList.remove("armed");b.textContent=T("Sign out");} },4000); return; }
+    var r=store.records.filter(function(x){return x.id===b.dataset.out;})[0]; if(!r) return;
+    var wasRoOut=store.lang==="ro"; r.out=new Date().toISOString(); r.outAuto=false; r.uploaded=false; save(); uploadRec(r); view="home"; render(); toast(wasRoOut ? (r.name+" a ieșit la "+hm(r.out)) : ("Signed out "+r.name+" at "+hm(r.out)));
+  };});
+  var po=$("pinOk"); if(po){ var pi=$("i_pin"); pi.focus(); pi.onkeydown=function(e){if(e.key==="Enter")po.onclick();};
+    po.onclick=function(){ if(pi.value.trim()===store.staffPin){ staffOK=true; view="staff"; render(); } else { pi.value=""; toast("Wrong PIN"); } }; }
+  document.querySelectorAll("[data-site]").forEach(function(b){ b.onclick=function(){ store.site=b.dataset.site; save(); render(); };});
+  var bh=$("bigHome"); if(bh) bh.onclick=function(){ store.big=!store.big; save(); render(); };
+  document.querySelectorAll("[data-lang]").forEach(function(b){ b.onclick=function(){ store.lang=b.dataset.lang; save(); render(); };});
+  document.querySelectorAll("[data-delfarm]").forEach(function(b){ b.onclick=function(){ var L=learnedList(); L.splice(+b.dataset.delfarm,1); store.farmsLearned=L; save(); render(); };});
+  var fn=$("flushNow"); if(fn) fn.onclick=function(){ flushQueue(true); toast("Sending now."); setTimeout(function(){ if(view==="staff") render(); },3000); };
+  var su=$("saveUrl"); if(su) su.onclick=function(){ store.uploadUrl=($("upUrl").value||"").trim(); save(); toast(store.uploadUrl?"Saved. Upload is on.":"Saved. Upload is OFF."); flushQueue(true); render(); };
+  var sp=$("savePin"); if(sp) sp.onclick=function(){ var v=($("pinSet").value||"").trim(); if(v.length<3){ toast("Use at least 3 digits."); return; } store.staffPin=v; save(); toast("Staff PIN saved."); };
+}
+$("lang").onclick=function(){ grab(); store.lang=store.lang==="ro"?"en":"ro"; save(); var y=window.scrollY; render(); window.scrollTo(0,y); };
+$("aa").onclick=function(){ grab(); store.big=!store.big; save(); var y=window.scrollY; render(); window.scrollTo(0,y); };
 
-  window.addEventListener('online', function(){ flushQueue(true); });
-  setInterval(function(){ flushQueue(false); }, 60000);
-
-  // ---------- Export ----------
-  function dl(name,text,type){
-    var blob=new Blob([text],{type:type});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob); a.download=name;
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
-  }
-  function stamp(){var d=new Date();return d.toISOString().slice(0,10);}
-  function csvCell(s){s=(s==null?'':String(s));return '"'+s.replace(/"/g,'""')+'"';}
-  function exportCsv(){
-    var head=['Site','Date','Name','Company','Business phone','Vehicle reg','Reason for visit','Time in','Time out',
-              'Avian/pig contact 72h','Sites last 24h','Sites 24-48h','Sites 48-72h','Poultry contact 7/14d','Poultry date & site',
-              'Instructions read','Agreed biosecurity','Entered bird area','Next site visit','Biosecurity flag'];
-    var rows=store.records.map(function(r){return [
-      r.site,new Date(r.in).toLocaleDateString('en-GB'),r.name,r.company,r.phone,r.vehicle,r.purpose,
-      fmt(r.in),r.out?fmt(r.out):'',r.avian72,r.avianSites24||r.avianSites||'',r.avianSites48||'',r.avianSites72||'',r.poultry7,r.poultrySite,
-      r.instructionsRead,r.agree,r.birdArea,r.nextVisit,r.bioFlag?'CHECK':'ok'
-    ].map(csvCell).join(',');});
-    var csv=head.map(csvCell).join(',')+'\n'+rows.join('\n');
-    dl((store.site||'Gatehouse')+'-visitor-log-'+stamp()+'.csv',csv,'text/csv');
-  }
-  function exportJson(){
-    dl((store.site||'Gatehouse')+'-visitor-log-BACKUP-'+stamp()+'.json',JSON.stringify(store,null,2),'application/json');
-  }
-
-  render();
-  flushQueue(false);
+autoOut(); render(); flushQueue(false);
 })();
 </script>
 </body>
