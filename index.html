@@ -13,8 +13,7 @@
     --grey:#4f5a53; --line:#c9d2cb; --bg:#f4f7f4;
   }
   /* One size control for the whole app. Bigger on bigger screens, never small on a phone. */
-  html{background:var(--bg);font-size:clamp(20px, 1.2rem + 0.6vw, 26px)}
-  html.bigtext{font-size:clamp(24px, 1.45rem + 0.8vw, 32px)}
+  html{background:var(--bg);font-size:clamp(20px, 1.45rem + 0.8vw, 32px)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#141a16;line-height:1.35}
   .trial{background:#fff4d6;color:#6b4500;text-align:center;font-weight:700;font-size:.7rem;padding:6px 10px;border-bottom:2px solid #e9c46a}
@@ -24,7 +23,7 @@
   header .right{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end;min-width:0}
   header .count{background:#fff;color:var(--green-d);border-radius:999px;padding:.2rem .7rem;font-weight:800;font-size:.8rem;white-space:nowrap}
   header .aa{background:transparent;border:2px solid #fff;color:#fff;border-radius:10px;font-weight:800;font-size:.8rem;padding:.25rem .6rem;min-width:3.2rem}
-  main{max-width:900px;margin:0 auto;padding:.8rem .8rem 2rem}
+  main{max-width:1240px;margin:0 auto;padding:.8rem 1.2rem 2rem}
   h1{font-size:1.25rem;margin:.3rem 0 .2rem}
   .step{color:var(--grey);font-weight:700;font-size:.8rem;margin-bottom:.6rem}
   button{font-family:inherit;font-size:1rem;border:0;border-radius:14px;cursor:pointer}
@@ -117,7 +116,6 @@
     <div class="cloud idle" id="cloudStatus">Cloud: off</div>
     <div class="count" id="onCount">0 on site</div>
     <button class="aa" id="lang" title="English / Română">RO</button>
-    <button class="aa" id="aa" title="Make the writing bigger">A+</button>
   </div>
 </header>
 <main id="main"></main>
@@ -125,7 +123,7 @@
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026-12-03a";
+var APP_VERSION="2026-12-04b";
 var KEY="gateVisitorLog_v2";   // ⛔ SAME store key as every earlier version: the site, the upload link, the PIN and every stored record carry over
 var OLDKEY="gateVisitorLog_v1";
 var STAFF=[{name:"Andrew",tel:"07506 154978"},{name:"Lawson",tel:"07949 207887"}];
@@ -137,7 +135,6 @@ var REASONS=[
   {v:"Engineer or contractor"},{v:"Other"}
 ];
 var STAYS=[{m:60,t:"1 hour"},{m:120,t:"2 hours"},{m:240,t:"4 hours"},{m:480,t:"All day (8 hours)"}];
-var IDS=["Company ID card","Driving licence","Other photo ID","No photo ID with me"];
 var RULES=[
   "Sign in before you go any further.",
   "Wear site overalls and boots. Wash hands and use the foot dips.",
@@ -182,8 +179,6 @@ var RO={
  "Date and farm name":"Data și numele fermei",
  "Have you got a camera, dash cam or any other recording equipment with you?":"Aveți la dumneavoastră o cameră foto, o cameră de bord sau alt echipament de înregistrare?",
  "What is it?":"Ce este?",
- "What photo ID do you have with you?":"Ce act de identitate cu fotografie aveți la dumneavoastră?",
- "Company ID card":"Legitimație de firmă","Driving licence":"Permis de conducere","Other photo ID":"Alt act cu fotografie","No photo ID with me":"Nu am act cu fotografie",
  "STOP. Do not go any further yet.":"STOP. Nu mergeți mai departe încă.",
  "Ring for advice before you go past the gate house:":"Sunați pentru îndrumări înainte să treceți de poartă:",
  "You can still finish signing in.":"Puteți totuși termina înregistrarea.",
@@ -205,7 +200,6 @@ var RO={
  "Please tell us the last farms you have been on.":"Vă rugăm spuneți-ne ultimele ferme pe care ați fost.",
  "Please type at least one farm, or tap No farms.":"Vă rugăm scrieți cel puțin o fermă, sau atingeți Nicio fermă.",
  "Please answer every Yes or No.":"Vă rugăm răspundeți Da sau Nu la toate întrebările.",
- "Please tap what photo ID you have.":"Vă rugăm atingeți ce act cu fotografie aveți.",
  "Please tick that you have read the rules.":"Vă rugăm bifați că ați citit regulile.",
  "Please sign in the box.":"Vă rugăm semnați în căsuță.",
  "You typed":"Ați scris","Did you mean:":"Ați vrut să scrieți:","No, keep what I typed":"Nu, păstrez ce am scris",
@@ -336,7 +330,6 @@ function top(){
   else { var p=pendingCount(); if(p){ c.className="cloud off"; c.textContent=p+" to upload"; } else { c.className="cloud on"; c.textContent="Cloud: synced"; } }
   $("onCount").textContent=onSite().length+" on site";
   document.documentElement.classList.toggle("bigtext",!!store.big);
-  $("aa").textContent=store.big?"A−":"A+";
   $("lang").textContent=store.lang==="ro"?"EN":"RO";
   document.documentElement.lang=store.lang==="ro"?"ro":"en";
 }
@@ -360,7 +353,6 @@ function vHome(){
   var ro=store.lang==="ro";
   return '<div class="langq">Choose your language · Alegeți limba</div>'+
     '<div class="langs"><button data-lang="en" class="'+(ro?"":"on")+'">English</button><button data-lang="ro" class="'+(ro?"on":"")+'">Română</button></div>'+
-    '<button class="bigbtn" id="bigHome"><span class="aa1">A</span><span class="aa2">A</span> '+(store.big?'Smaller writing · Scris mai mic':'Bigger writing · Scris mai mare')+'</button>'+
     '<div class="hello">'+T("Welcome. Please sign in when you arrive.")+'</div>'+
     '<div class="home">'+
       '<button class="in" data-go="in">'+T("SIGN IN")+'</button>'+
@@ -435,8 +427,6 @@ function vStep(){
       '<div class="sub'+(f.poultry==="yes"?" show":"")+'" id="sub_poultry"><input type="text" id="i_psite" placeholder="'+esc(T("Date and farm name"))+'" value="'+esc(f.poultrySite||"")+'"></div>'+
       q("Have you got a camera, dash cam or any other recording equipment with you?")+yn("camera")+
       '<div class="sub'+(f.camera==="yes"?" show":"")+'" id="sub_camera"><input type="text" id="i_cam" placeholder="'+esc(T("What is it?"))+'" value="'+esc(f.cameraWhat||"")+'"></div>'+
-      q("What photo ID do you have with you?")+
-      chips(IDS,"idType",function(x){return x;},function(x){return x;})+
       '<div class="stop" id="stop"><span class="big">'+T("STOP. Do not go any further yet.")+'</span>'+
         T("Ring for advice before you go past the gate house:")+'<br>'+
         STAFF.map(function(p){return esc(p.name)+' <a href="tel:'+p.tel.replace(/\s/g,"")+'">'+esc(p.tel)+'</a>';}).join("<br>")+
@@ -485,12 +475,12 @@ function vStaff(){
       '<div class="hint"><b>'+store.records.length+' records stored, '+p+' waiting to upload.</b> '+(store.uploadUrl?'<button class="linkbtn" id="flushNow">Try now</button>':'Upload is OFF.')+'</div>'+
     '</div>';
   h+='<h1>Records</h1><div class="card" style="padding:.4rem;overflow-x:auto"><table><thead><tr>'+
-    '<th>Date</th><th>Name</th><th>Company</th><th>Why</th><th>Last farms</th><th>In</th><th>Out</th><th>ID</th><th>Camera</th><th>Check</th><th>Cloud</th></tr></thead><tbody>';
+    '<th>Date</th><th>Name</th><th>Company</th><th>Why</th><th>Last farms</th><th>In</th><th>Out</th><th>Camera</th><th>Check</th><th>Cloud</th></tr></thead><tbody>';
   recs.forEach(function(r){
     var farms = r.farms72!==undefined ? r.farms72 : [r.avianSites24,r.avianSites48,r.avianSites72].filter(Boolean).join("; ");
     h+='<tr><td>'+day(r.in)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.company)+'</td><td>'+esc(r.purpose)+'</td><td>'+esc(farms||"")+'</td>'+
       '<td>'+hm(r.in)+'</td><td>'+(r.out?hm(r.out)+(r.outAuto?' <span class="pill auto">auto</span>':''):'<span class="pill on">on site</span>')+'</td>'+
-      '<td>'+esc(r.idType||"")+'</td><td>'+esc(r.camera==="yes"?(r.cameraWhat||"yes"):(r.camera||""))+'</td>'+
+      '<td>'+esc(r.camera==="yes"?(r.cameraWhat||"yes"):(r.camera||""))+'</td>'+
       '<td>'+(r.bioFlag?'<span class="pill flag">STOP</span>':'')+'</td>'+
       '<td>'+(!store.uploadUrl?'':(r.uploaded?'<span class="pill up">sent</span>':'<span class="pill pend">waiting</span>'))+'</td></tr>';
   });
@@ -525,7 +515,7 @@ function grab(){
 function check(){
   if(step===1){ if(!f.name) return "Please put your name."; if(!f.company) return "Please put your company."; if(!f.phone) return "Please put a phone number."; if(!f.vehicle) return "Please put your vehicle registration, or NONE."; }
   if(step===2){ if(!f.purpose) return "Please tap why you are here."; if(f.purpose==="Other"&&!f.purposeOther) return "Please say why you are here."; if(!f.birdarea) return "Please answer: going into the broiler houses?"; if(!f.nextVisit) return "Please say where you are going next, or tap Not known yet."; }
-  if(step===3){ if(!f.farmsMode) return "Please tell us the last farms you have been on."; if(f.farmsMode==="list"&&!f.farm1) return "Please type at least one farm, or tap No farms."; if(!f.ill||!f.avian||!f.poultry||!f.camera) return "Please answer every Yes or No."; if(!f.idType) return "Please tap what photo ID you have."; }
+  if(step===3){ if(!f.farmsMode) return "Please tell us the last farms you have been on."; if(f.farmsMode==="list"&&!f.farm1) return "Please type at least one farm, or tap No farms."; if(!f.ill||!f.avian||!f.poultry||!f.camera) return "Please answer every Yes or No."; }
   if(step===4){ if(f.read!=="yes") return "Please tick that you have read the rules."; if(!sig||sig.empty) return "Please sign in the box."; }
   return "";
 }
@@ -537,7 +527,7 @@ function finish(){
     purpose:f.purpose==="Other"?("Other: "+f.purposeOther):f.purpose, nextVisit:f.nextVisit||"",
     birdArea:f.birdarea, ill48:f.ill, avian72:f.avian, farms72:f.farmsMode==="schedule"?"refer to schedule":f.farmsMode==="none"?"none":[f.farm1,f.farm2,f.farm3].filter(Boolean).join("; "),
     poultry7:f.poultry, poultrySite:f.poultry==="yes"?(f.poultrySite||""):"",
-    camera:f.camera, cameraWhat:f.camera==="yes"?(f.cameraWhat||""):"", idType:f.idType,
+    camera:f.camera, cameraWhat:f.camera==="yes"?(f.cameraWhat||""):"", 
     instructionsRead:"yes", bioFlag:stopNeeded(), signature:sig.c.toDataURL("image/png"),
     farm1:f.farmsMode==="list"?(f.farm1||""):"", farm2:f.farmsMode==="list"?(f.farm2||""):"", farm3:f.farmsMode==="list"?(f.farm3||""):"",
     agree:"yes",
@@ -576,7 +566,6 @@ function buildCard(r){
       row('Avian or pig contact, last 72 hours',r.avian72)+
       row('Poultry contact, last 7 days (14 if overseas)',r.poultry7+(r.poultrySite?(', '+r.poultrySite):''))+
       row('Camera or recording equipment',r.camera+(r.cameraWhat?(', '+r.cameraWhat):''))+
-      row('Photo ID',r.idType)+
       row('Site rules read and agreed',r.instructionsRead)+
       row('Entered bird area',r.birdArea)
     :
@@ -774,7 +763,6 @@ function wire(){
   var po=$("pinOk"); if(po){ var pi=$("i_pin"); pi.focus(); pi.onkeydown=function(e){if(e.key==="Enter")po.onclick();};
     po.onclick=function(){ if(pi.value.trim()===store.staffPin){ staffOK=true; view="staff"; render(); } else { pi.value=""; toast("Wrong PIN"); } }; }
   document.querySelectorAll("[data-site]").forEach(function(b){ b.onclick=function(){ store.site=b.dataset.site; save(); render(); };});
-  var bh=$("bigHome"); if(bh) bh.onclick=function(){ store.big=!store.big; save(); render(); };
   document.querySelectorAll("[data-lang]").forEach(function(b){ b.onclick=function(){ store.lang=b.dataset.lang; save(); render(); };});
   document.querySelectorAll("[data-delfarm]").forEach(function(b){ b.onclick=function(){ var L=learnedList(); L.splice(+b.dataset.delfarm,1); store.farmsLearned=L; save(); render(); };});
   var fn=$("flushNow"); if(fn) fn.onclick=function(){ flushQueue(true); toast("Sending now."); setTimeout(function(){ if(view==="staff") render(); },3000); };
@@ -782,7 +770,7 @@ function wire(){
   var sp=$("savePin"); if(sp) sp.onclick=function(){ var v=($("pinSet").value||"").trim(); if(v.length<3){ toast("Use at least 3 digits."); return; } store.staffPin=v; save(); toast("Staff PIN saved."); };
 }
 $("lang").onclick=function(){ grab(); store.lang=store.lang==="ro"?"en":"ro"; save(); var y=window.scrollY; render(); window.scrollTo(0,y); };
-$("aa").onclick=function(){ grab(); store.big=!store.big; save(); var y=window.scrollY; render(); window.scrollTo(0,y); };
+
 
 autoOut(); render(); flushQueue(false);
 })();
