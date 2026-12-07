@@ -134,7 +134,7 @@
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026-12-07a";
+var APP_VERSION="2026-12-07b";
 var KEY="gateVisitorLog_v2";   // ⛔ SAME store key as every earlier version: the site, the upload link, the PIN and every stored record carry over
 var OLDKEY="gateVisitorLog_v1";
 var STAFF=[{name:"Andrew",tel:"07506 154978"},{name:"Lawson",tel:"07949 207887"}];
@@ -772,19 +772,28 @@ function post(url,obj){
   return fetch(url,{method:"POST",mode:"no-cors",body:body});
 }
 // A record already on its way is not sent again, so one sign in or sign out never makes two Sheet rows.
-var sending={};
+// ONE AT A TIME, 4 seconds apart (7 Dec 2026): a team of six sent together made Dropbox refuse with "429, too many requests".
+// Every upload now waits its turn in a queue, so a whole team goes up one person after another.
+var sending={}, upQ=[], pumping=false, UP_GAP=4000;
 function uploadRec(r){
   if(!store.uploadUrl) return;
   if(r.sigTrimmed) { r.uploaded=true; return; }   // never overwrite a Dropbox card with a copy that has lost its signature
-  if(sending[r.id]) return;
-  sending[r.id]=true;
+  if(sending[r.id] || upQ.some(function(x){return x.id===r.id;})) return;
+  upQ.push(r); pump();
+}
+function pump(){
+  if(pumping || !upQ.length) return;
+  pumping=true;
+  var r=upQ.shift(); sending[r.id]=true;
   var stamp=r.out||"in";
+  function next(){ setTimeout(function(){ pumping=false; pump(); }, UP_GAP); }
   post(store.uploadUrl,payload(r)).then(function(){
     delete sending[r.id];
     if((r.out||"in")===stamp){ r.uploaded=true; r.uploadedAt=new Date().toISOString(); save(); }
     else uploadRec(r);   // signed out while the sign in was still sending: send the sign out too
     top(); if(view==="staff") render();
-  }).catch(function(){ delete sending[r.id]; /* offline: stays waiting, tried again every minute */ });
+    next();
+  }, function(){ delete sending[r.id]; next(); /* offline: stays waiting, tried again every minute */ });
 }
 function flushQueue(force){
   if(!store.uploadUrl) return;
