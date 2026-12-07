@@ -92,7 +92,7 @@
   .pill{display:inline-block;border-radius:999px;padding:.05rem .45rem;font-weight:800;font-size:.62rem}
   .pill.on{background:var(--green-l);color:var(--green-d)} .pill.auto{background:#eef0ff;color:#2b3a8c} .pill.flag{background:var(--red-l);color:var(--red)}
   .langq{text-align:center;font-weight:900;font-size:1.05rem;color:var(--green-d);margin:.2rem 0 .5rem}
-  .langs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:0 0 1rem}
+  .langs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin:0 0 1rem}
   .langs button{background:#fff;border:3px solid var(--line);color:#141a16;padding:1.1rem .5rem;font-weight:900;font-size:1.3rem}
   .langs button.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
   .dym{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:1rem}
@@ -106,6 +106,17 @@
   header .cloud{font-size:.6rem;border-radius:999px;padding:.2rem .6rem;font-weight:800;white-space:nowrap}
   .cloud.on{background:#d7ecd9;color:var(--green-d)} .cloud.off{background:#fbe3df;color:var(--red)} .cloud.idle{background:#eee;color:#666}
   .pill.up{background:var(--green-l);color:var(--green-d)} .pill.pend{background:#fbf0d8;color:#8a6d00}
+  .team{margin-top:.6rem}
+  .trow{display:grid;grid-template-columns:1fr auto;gap:.4rem;margin-bottom:.4rem}
+  .trow button{background:#fff;border:2px solid var(--line);color:var(--red);font-weight:900;padding:0 .9rem}
+  .addp{width:100%;background:var(--green-l);border:2px dashed var(--green);color:var(--green-d);font-weight:900;padding:.8rem;margin-top:.3rem}
+  .lastteam{width:100%;background:#fff;border:2px solid var(--green);color:var(--green-d);font-weight:800;padding:.7rem;margin-top:.5rem;text-align:left}
+  .lastteam span{display:block;font-size:.72rem;color:var(--grey);font-weight:700}
+  .tname{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-top:1px solid #e3e8e4}
+  .tname button{background:#fff;border:2px solid var(--red);color:var(--red);font-weight:800;padding:.45rem .8rem;font-size:.8rem}
+  .tname button.armed{background:#7a1a1a;color:#fff}
+  .teamout{width:100%;background:var(--red);color:#fff;font-weight:900;padding:.9rem;margin-top:.5rem}
+  .teamout.armed{background:#7a1a1a}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:1.5rem;background:var(--green-d);color:#fff;padding:.7rem 1rem;border-radius:14px;font-weight:700;z-index:50;max-width:90%;text-align:center}
 </style>
 </head>
@@ -115,7 +126,7 @@
   <div class="right">
     <div class="cloud idle" id="cloudStatus">Cloud: off</div>
     <div class="count" id="onCount">0 on site</div>
-    <button class="aa" id="lang" title="English / Română">RO</button>
+    <button class="aa" id="lang" title="English / Română / Русский">RO</button>
   </div>
 </header>
 <main id="main"></main>
@@ -123,7 +134,7 @@
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026-12-04b";
+var APP_VERSION="2026-12-07a";
 var KEY="gateVisitorLog_v2";   // ⛔ SAME store key as every earlier version: the site, the upload link, the PIN and every stored record carry over
 var OLDKEY="gateVisitorLog_v1";
 var STAFF=[{name:"Andrew",tel:"07506 154978"},{name:"Lawson",tel:"07949 207887"}];
@@ -203,9 +214,89 @@ var RO={
  "Please tick that you have read the rules.":"Vă rugăm bifați că ați citit regulile.",
  "Please sign in the box.":"Vă rugăm semnați în căsuță.",
  "You typed":"Ați scris","Did you mean:":"Ați vrut să scrieți:","No, keep what I typed":"Nu, păstrez ce am scris",
- "Check your details are right, then tap Next.":"Verificați că datele sunt corecte, apoi atingeți Înainte."
+ "Check your details are right, then tap Next.":"Verificați că datele sunt corecte, apoi atingeți Înainte.",
+ "Add another person":"Adăugați încă o persoană",
+ "Signing in a team? The foreman puts every name here. Each person gets their own record.":"Înregistrați o echipă? Șeful de echipă scrie aici numele fiecăruia. Fiecare persoană primește propria înregistrare.",
+ "Name of person":"Numele persoanei","Remove":"Ștergeți",
+ "Add the same team as last time":"Adăugați aceeași echipă ca data trecută",
+ "The foreman signs for the whole team.":"Șeful de echipă semnează pentru toată echipa.",
+ "Sign out whole team":"Ieșire toată echipa","Team":"Echipa",
+ "Please fill in or remove the empty name.":"Vă rugăm completați sau ștergeți numele gol.",
+ "That name is already on the list.":"Acest nume este deja pe listă."
 };
-function T(s){ return (store&&store.lang==="ro"&&RO[s])?RO[s]:s; }
+
+// ---------- Russian (added 7 Dec 2026) ----------
+// Same rule as Romanian: only what the visitor reads changes. Records are saved in English.
+var RU={
+ "Welcome. Please sign in when you arrive.":"Добро пожаловать. Пожалуйста, зарегистрируйтесь по прибытии.",
+ "SIGN IN":"ВХОД","SIGN OUT":"ВЫХОД",
+ "Takes about a minute":"Займёт около минуты","Or it happens on its own":"Или произойдёт автоматически",
+ "Need help? Ring:":"Нужна помощь? Звоните:",
+ "Sign in":"Регистрация","Sign out":"Выход","Step":"Шаг","of":"из",
+ "Your name":"Ваше имя",
+ "Been before? Start typing and tap your name.":"Уже были здесь? Начните вводить и нажмите на своё имя.",
+ "Company":"Компания","Phone number":"Номер телефона","Vehicle registration":"Номер машины",
+ "Next":"Далее","Back":"Назад","Cancel":"Отмена","Yes":"Да","No":"Нет",
+ "Why are you here?":"Цель визита?",
+ "Feed delivery":"Доставка корма","Chick delivery":"Доставка цыплят","Catching team (Keyo)":"Бригада ловцов (Keyo)",
+ "Live haul driver":"Водитель, перевозка живой птицы","Fallen stock (Caine)":"Вывоз павшей птицы (Caine)","Gas delivery":"Доставка газа",
+ "Avara or vet visit":"Визит Avara или ветеринара","Pest control":"Борьба с вредителями","AMS water samples":"Пробы воды AMS",
+ "Engineer or contractor":"Инженер или подрядчик","Other":"Другое","Say why":"Укажите причину",
+ "How long will you be on site?":"Сколько времени вы пробудете на ферме?",
+ "You will be signed out on your own after this time if you forget.":"Если вы забудете отметить выход, он будет отмечен автоматически по истечении этого времени.",
+ "1 hour":"1 час","2 hours":"2 часа","4 hours":"4 часа","All day (8 hours)":"Весь день (8 часов)",
+ "Will you go into the broiler houses?":"Вы будете заходить в птичники?",
+ "Where are you going next?":"Куда вы поедете дальше?",
+ "Type the farm or place, or tap a button.":"Введите ферму или место, или нажмите кнопку.",
+ "Back to depot":"Обратно на базу","Home":"Домой","Not known yet":"Пока неизвестно","Next farm or place":"Следующая ферма или место",
+ "Have you had sickness, diarrhoea or flu-like symptoms in the last 48 hours?":"Были ли у вас рвота, диарея или симптомы гриппа за последние 48 часов?",
+ "Last three farms you have been on (last 72 hours)":"Последние три фермы, на которых вы были (за последние 72 часа)",
+ "Most recent first.":"Сначала самая последняя.",
+ "Keyo teams, catchers, feed, chick and live haul drivers can tap Refer to schedule.":"Бригады Keyo, ловцы и водители корма, цыплят и живой птицы могут нажать «Согласно графику».",
+ "Refer to schedule":"Согласно графику","Type the farms":"Ввести фермы","No farms":"Ферм не было",
+ "Farm 1 (most recent)":"Ферма 1 (самая последняя)","Farm 2":"Ферма 2","Farm 3":"Ферма 3",
+ "Have you been near other birds or pigs in the last 72 hours?":"Были ли вы рядом с другими птицами или свиньями за последние 72 часа?",
+ "Keyo teams, catchers, feed, chick and live haul drivers: answered Yes for you, covered by the schedule.":"Бригады Keyo, ловцы и водители корма, цыплят и живой птицы: ответ «Да» отмечен за вас, это указано в графике.",
+ "Have you been on a poultry farm in the last 7 days? (14 days if you have been abroad)":"Были ли вы на птицеферме за последние 7 дней? (14 дней, если вы были за границей)",
+ "Date and farm name":"Дата и название фермы",
+ "Have you got a camera, dash cam or any other recording equipment with you?":"Есть ли у вас с собой фотоаппарат, видеорегистратор или другое записывающее устройство?",
+ "What is it?":"Что именно?",
+ "STOP. Do not go any further yet.":"СТОП. Пока не проходите дальше.",
+ "Ring for advice before you go past the gate house:":"Позвоните за указаниями, прежде чем пройти дальше проходной:",
+ "You can still finish signing in.":"Вы можете закончить регистрацию.",
+ "Site rules":"Правила фермы",
+ "Sign in before you go any further.":"Зарегистрируйтесь, прежде чем проходить дальше.",
+ "Wear site overalls and boots. Wash hands and use the foot dips.":"Надевайте комбинезон и сапоги фермы. Мойте руки и используйте дезинфекционные ванночки для обуви.",
+ "No photos or video without permission.":"Никаких фото или видео без разрешения.",
+ "Keep the gates shut. No pets.":"Держите ворота закрытыми. Домашние животные запрещены.",
+ "I have read the rules and I will follow them":"Я прочитал(а) правила и буду их соблюдать",
+ "Sign with your finger":"Распишитесь пальцем","Clear signature":"Стереть подпись",
+ "Tap your name":"Нажмите на своё имя","Nobody is signed in.":"Никто не зарегистрирован.",
+ "In":"Вход","signs out on its own at":"автоматический выход в","Tap again":"Нажмите ещё раз",
+ "Please put your name.":"Пожалуйста, введите своё имя.","Please put your company.":"Пожалуйста, введите компанию.",
+ "Please put a phone number.":"Пожалуйста, введите номер телефона.",
+ "Please put your vehicle registration, or NONE.":"Пожалуйста, введите номер машины или NONE, если машины нет.",
+ "Please tap why you are here.":"Пожалуйста, выберите цель визита.","Please say why you are here.":"Пожалуйста, укажите цель визита.",
+ "Please answer: going into the broiler houses?":"Пожалуйста, ответьте: будете заходить в птичники?",
+ "Please say where you are going next, or tap Not known yet.":"Пожалуйста, укажите, куда поедете дальше, или нажмите «Пока неизвестно».",
+ "Please tell us the last farms you have been on.":"Пожалуйста, укажите последние фермы, на которых вы были.",
+ "Please type at least one farm, or tap No farms.":"Пожалуйста, введите хотя бы одну ферму или нажмите «Ферм не было».",
+ "Please answer every Yes or No.":"Пожалуйста, ответьте «Да» или «Нет» на все вопросы.",
+ "Please tick that you have read the rules.":"Пожалуйста, отметьте, что прочитали правила.",
+ "Please sign in the box.":"Пожалуйста, распишитесь в поле.",
+ "You typed":"Вы ввели","Did you mean:":"Вы имели в виду:","No, keep what I typed":"Нет, оставить как есть",
+ "Check your details are right, then tap Next.":"Проверьте, что данные верны, и нажмите «Далее».",
+ "Add another person":"Добавить ещё человека",
+ "Signing in a team? The foreman puts every name here. Each person gets their own record.":"Регистрируете бригаду? Бригадир вписывает здесь все имена. У каждого будет своя запись.",
+ "Name of person":"Имя человека","Remove":"Удалить",
+ "Add the same team as last time":"Добавить ту же бригаду, что в прошлый раз",
+ "The foreman signs for the whole team.":"Бригадир расписывается за всю бригаду.",
+ "Sign out whole team":"Выход всей бригады","Team":"Бригада",
+ "Please fill in or remove the empty name.":"Пожалуйста, заполните или удалите пустое имя.",
+ "That name is already on the list.":"Это имя уже есть в списке."
+};
+function T(s){ var d=!store?null:store.lang==="ro"?RO:store.lang==="ru"?RU:null; return (d&&d[s])?d[s]:s; }
+var LANGS=["en","ro","ru"], LANGCODE={en:"EN",ro:"RO",ru:"RU"};
 // Keyo teams get Refer to schedule whatever reason they tap (3 Dec 2026).
 function isKeyo(){ return /keyo/i.test(f.company||""); }
 
@@ -263,7 +354,7 @@ function load(){
 function migrate(s){
   if(typeof s.uploadUrl!=="string"||!s.uploadUrl) s.uploadUrl="https://hook.eu1.make.com/tauuqts7s5j6rghh313rwlpup21torgd";
   if(typeof s.staffPin!=="string"||!s.staffPin) s.staffPin="1379";
-  if(s.lang!=="ro") s.lang="en";
+  if(LANGS.indexOf(s.lang)<0) s.lang="en";
   s.big=false;
   return s;
 }
@@ -330,8 +421,8 @@ function top(){
   else { var p=pendingCount(); if(p){ c.className="cloud off"; c.textContent=p+" to upload"; } else { c.className="cloud on"; c.textContent="Cloud: synced"; } }
   $("onCount").textContent=onSite().length+" on site";
   document.documentElement.classList.toggle("bigtext",!!store.big);
-  $("lang").textContent=store.lang==="ro"?"EN":"RO";
-  document.documentElement.lang=store.lang==="ro"?"ro":"en";
+  $("lang").textContent=LANGCODE[LANGS[(LANGS.indexOf(store.lang)+1)%LANGS.length]];
+  document.documentElement.lang=store.lang;
 }
 var lastView="home";
 function render(){
@@ -350,9 +441,9 @@ function render(){
 
 function vHome(){
   var nums=STAFF.map(function(p){return '<div><b>'+esc(p.name)+'</b> &nbsp;<a href="tel:'+p.tel.replace(/\s/g,"")+'">'+esc(p.tel)+'</a></div>';}).join("");
-  var ro=store.lang==="ro";
-  return '<div class="langq">Choose your language · Alegeți limba</div>'+
-    '<div class="langs"><button data-lang="en" class="'+(ro?"":"on")+'">English</button><button data-lang="ro" class="'+(ro?"on":"")+'">Română</button></div>'+
+  var L=store.lang;
+  return '<div class="langq">Choose your language · Alegeți limba · Выберите язык</div>'+
+    '<div class="langs"><button data-lang="en" class="'+(L==="en"?"on":"")+'">English</button><button data-lang="ro" class="'+(L==="ro"?"on":"")+'">Română</button><button data-lang="ru" class="'+(L==="ru"?"on":"")+'">Русский</button></div>'+
     '<div class="hello">'+T("Welcome. Please sign in when you arrive.")+'</div>'+
     '<div class="home">'+
       '<button class="in" data-go="in">'+T("SIGN IN")+'</button>'+
@@ -377,6 +468,30 @@ var NEXTS=['Back to depot','Home','Not known yet'];
 var SCHED_HINT="Keyo teams, catchers, feed, chick and live haul drivers can tap Refer to schedule.";
 var SCHED_NOTE="Keyo teams, catchers, feed, chick and live haul drivers: answered Yes for you, covered by the schedule.";
 
+// ---------- Team sign in (7 Dec 2026) ----------
+// The foreman signs in once and adds each name. Every person gets their OWN record and visit card,
+// with the same answers, the foreman's phone and the foreman's signature. Sign out is per person or the whole team.
+function cleanTeam(){ return (f.team||[]).map(function(x){return (x||"").trim();}); }
+function lastTeamFor(name){
+  var k=(name||"").trim().toLowerCase(); if(!k) return [];
+  var recs=store.records, lead=null;
+  for(var i=recs.length-1;i>=0;i--){ if(recs[i].teamId && (recs[i].teamLead||"").trim().toLowerCase()===k){ lead=recs[i]; break; } }
+  if(!lead) return [];
+  return recs.filter(function(r){ return r.teamId===lead.teamId && r.name.trim().toLowerCase()!==k; }).map(function(r){return r.name;});
+}
+function vTeam(){
+  var t=f.team||[], h='<div class="team">';
+  t.forEach(function(n,i){
+    h+='<div class="trow"><input type="text" class="tm" id="i_t'+i+'" data-ti="'+i+'" autocomplete="off" placeholder="'+esc(T("Name of person"))+' '+(i+2)+'" value="'+esc(n)+'">'+
+       '<button type="button" data-tdel="'+i+'" title="'+esc(T("Remove"))+'">&times;</button></div><div class="sugg" id="sg_t'+i+'"></div>';
+  });
+  var last=lastTeamFor(f.name).filter(function(n){ return cleanTeam().map(function(x){return x.toLowerCase();}).indexOf(n.toLowerCase())<0; });
+  if(last.length) h+='<button type="button" class="lastteam" id="lastTeam">'+esc(T("Add the same team as last time"))+' ('+last.length+')<span>'+esc(last.join(", "))+'</span></button>';
+  h+='<button type="button" class="addp" id="addPerson">+ '+esc(T("Add another person"))+'</button>'+
+     '<div class="hint" style="margin-top:.35rem">'+esc(T("Signing in a team? The foreman puts every name here. Each person gets their own record."))+'</div></div>';
+  return h;
+}
+
 function vStep(){
   var h='<h1>'+T("Sign in")+'</h1><div class="step">'+T("Step")+' '+step+' '+T("of")+' 4</div>';
   if(step===1){
@@ -384,6 +499,7 @@ function vStep(){
       q("Your name","i_name")+hint("Been before? Start typing and tap your name.")+
       '<input type="text" id="i_name" autocomplete="off" value="'+esc(f.name||"")+'">'+
       '<div class="sugg" id="sugg"></div>'+
+      vTeam()+
       q("Company","i_company")+'<input type="text" id="i_company" autocomplete="off" value="'+esc(f.company||"")+'">'+
       q("Phone number","i_phone")+'<input type="tel" id="i_phone" autocomplete="off" value="'+esc(f.phone||"")+'">'+
       q("Vehicle registration","i_vehicle")+'<input type="text" id="i_vehicle" autocomplete="off" style="text-transform:uppercase" value="'+esc(f.vehicle||"")+'">'+
@@ -438,7 +554,7 @@ function vStep(){
       q("Site rules")+
       '<ul class="rules">'+RULES.map(function(r){return '<li>'+esc(T(r))+'</li>';}).join("")+'</ul>'+
       '<label class="ack"><input type="checkbox" id="i_ack"'+(f.read==="yes"?" checked":"")+'> '+esc(T("I have read the rules and I will follow them"))+'</label>'+
-      q("Sign with your finger")+
+      q("Sign with your finger")+((f.team&&f.team.length)?hint("The foreman signs for the whole team."):'')+
       '<div class="sigwrap"><canvas id="sig"></canvas></div>'+
       '<button type="button" class="linkbtn" id="sigClear">'+T("Clear signature")+'</button>'+
     '</div>'+nav("Sign in");
@@ -450,7 +566,17 @@ function vOut(){
   var list=onSite().slice().reverse();
   var h='<h1>'+T("Sign out")+'</h1><div class="step">'+T("Tap your name")+'</div>';
   if(!list.length) h+='<div class="card empty">'+T("Nobody is signed in.")+'</div>';
+  var done={};
   list.forEach(function(r){
+    if(r.teamId){
+      if(done[r.teamId]) return; done[r.teamId]=1;
+      var tm=list.filter(function(x){return x.teamId===r.teamId;});
+      h+='<div class="card"><div class="n" style="font-weight:900;font-size:1.1rem">'+T("Team")+': '+esc(r.teamLead)+' ('+tm.length+')</div>'+
+        '<div class="m" style="font-size:.75rem;color:var(--grey)">'+esc(r.company||"")+(r.vehicle?" · "+esc(r.vehicle):"")+' · '+T("In")+' '+hm(r.in)+(r.plannedOut?' · '+T("signs out on its own at")+' '+hm(r.plannedOut):'')+'</div>'+
+        tm.map(function(x){return '<div class="tname"><span>'+esc(x.name)+'</span><button data-out="'+x.id+'">'+T("Sign out")+'</button></div>';}).join("")+
+        '<button class="teamout" data-outteam="'+r.teamId+'">'+T("Sign out whole team")+'</button></div>';
+      return;
+    }
     h+='<div class="card who"><div><div class="n">'+esc(r.name)+'</div>'+
       '<div class="m">'+esc(r.company||"")+(r.vehicle?" · "+esc(r.vehicle):"")+'</div>'+
       '<div class="m">'+T("In")+' '+hm(r.in)+(r.plannedOut?' · '+T("signs out on its own at")+' '+hm(r.plannedOut):'')+'</div></div>'+
@@ -511,9 +637,12 @@ function grab(){
   Object.keys(map).forEach(function(id){var x=v(id); if(id==="i_next"&&x===""&&["Back to depot","Home","Not known yet"].indexOf(f.nextVisit)>=0) return; if(x!==undefined) f[map[id]]=x;});
   if(f.vehicle) f.vehicle=f.vehicle.toUpperCase();
   var a=$("i_ack"); if(a) f.read=a.checked?"yes":"";
+  var tms=document.querySelectorAll("input.tm"); if(tms.length){ tms.forEach(function(e){ f.team[+e.dataset.ti]=e.value.trim(); }); }
 }
 function check(){
-  if(step===1){ if(!f.name) return "Please put your name."; if(!f.company) return "Please put your company."; if(!f.phone) return "Please put a phone number."; if(!f.vehicle) return "Please put your vehicle registration, or NONE."; }
+  if(step===1){ if(!f.name) return "Please put your name."; if(!f.company) return "Please put your company."; if(!f.phone) return "Please put a phone number."; if(!f.vehicle) return "Please put your vehicle registration, or NONE.";
+    var tm=cleanTeam(); if(tm.some(function(x){return !x;})) return "Please fill in or remove the empty name.";
+    var all=[f.name].concat(tm).map(function(x){return x.toLowerCase();}); if(all.some(function(x,i){return all.indexOf(x)!==i;})) return "That name is already on the list."; }
   if(step===2){ if(!f.purpose) return "Please tap why you are here."; if(f.purpose==="Other"&&!f.purposeOther) return "Please say why you are here."; if(!f.birdarea) return "Please answer: going into the broiler houses?"; if(!f.nextVisit) return "Please say where you are going next, or tap Not known yet."; }
   if(step===3){ if(!f.farmsMode) return "Please tell us the last farms you have been on."; if(f.farmsMode==="list"&&!f.farm1) return "Please type at least one farm, or tap No farms."; if(!f.ill||!f.avian||!f.poultry||!f.camera) return "Please answer every Yes or No."; }
   if(step===4){ if(f.read!=="yes") return "Please tick that you have read the rules."; if(!sig||sig.empty) return "Please sign in the box."; }
@@ -521,28 +650,38 @@ function check(){
 }
 function finish(){
   var now=new Date(), mins=parseInt(f.stay||"60",10);
+  var names=[f.name].concat(cleanTeam().filter(Boolean)), sigImg=sig.c.toDataURL("image/png");
+  var teamId=names.length>1?("t"+Date.now().toString(36)):"";
+  var made=names.map(function(nm){
   var r={
     id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), site:store.site,
-    name:f.name, company:f.company, phone:f.phone||"", vehicle:f.vehicle||"",
+    name:nm, company:f.company, phone:f.phone||"", vehicle:f.vehicle||"",
     purpose:f.purpose==="Other"?("Other: "+f.purposeOther):f.purpose, nextVisit:f.nextVisit||"",
     birdArea:f.birdarea, ill48:f.ill, avian72:f.avian, farms72:f.farmsMode==="schedule"?"refer to schedule":f.farmsMode==="none"?"none":[f.farm1,f.farm2,f.farm3].filter(Boolean).join("; "),
     poultry7:f.poultry, poultrySite:f.poultry==="yes"?(f.poultrySite||""):"",
     camera:f.camera, cameraWhat:f.camera==="yes"?(f.cameraWhat||""):"", 
-    instructionsRead:"yes", bioFlag:stopNeeded(), signature:sig.c.toDataURL("image/png"),
+    instructionsRead:"yes", bioFlag:stopNeeded(), signature:sigImg,
     farm1:f.farmsMode==="list"?(f.farm1||""):"", farm2:f.farmsMode==="list"?(f.farm2||""):"", farm3:f.farmsMode==="list"?(f.farm3||""):"",
     agree:"yes",
     stayMinutes:mins, in:now.toISOString(), plannedOut:new Date(now.getTime()+mins*60000).toISOString(),
     out:null, outAuto:false, uploaded:false, appVersion:APP_VERSION
   };
+  if(teamId){ r.teamId=teamId; r.teamLead=f.name; r.teamSize=names.length; }
+  return r;
+  });
+  var r=made[0];
   if(f.farmsMode==="list"){ learnFarm(f.farm1); learnFarm(f.farm2); learnFarm(f.farm3); }
   if(NEXTS.indexOf(f.nextVisit)<0) learnFarm(f.nextVisit);
-  store.records.push(r);
-  uploadRec(r);
-  var wasRo=store.lang==="ro";
+  made.forEach(function(x){ store.records.push(x); });
+  made.forEach(function(x){ uploadRec(x); });
+  var lg=store.lang, n=made.length;
   store.big=false; store.lang="en";   // bigger writing and Romanian are for that one visitor only; back to normal English for the next person
   save();
   f={}; step=1; view="home"; render();
-  toast(wasRo ? (r.name+" înregistrat la "+hm(r.in)+". Dacă uitați, ieșirea se face automat la "+hm(r.plannedOut)+".") : ("Signed in "+r.name+" at "+hm(r.in)+". You will be signed out at "+hm(r.plannedOut)+" if you forget."));
+  var who = n>1 ? (lg==="ro"?(n+" persoane"):lg==="ru"?(n+" чел."):(n+" people")) : r.name;
+  toast(lg==="ro" ? (who+" înregistrat la "+hm(r.in)+". Dacă uitați, ieșirea se face automat la "+hm(r.plannedOut)+".")
+      : lg==="ru" ? ("Зарегистрировано: "+who+", в "+hm(r.in)+". Если забудете, выход будет отмечен автоматически в "+hm(r.plannedOut)+".")
+      : ("Signed in "+who+" at "+hm(r.in)+". "+(n>1?"Everyone":"You")+" will be signed out at "+hm(r.plannedOut)+" if you forget."));
 }
 
 // ---------- Upload to Make, then Dropbox and the Google Sheet ----------
@@ -601,6 +740,7 @@ function buildCard(r){
     '<h2>Visitor</h2><table>'+
     row('Name',r.name)+row('Company / organisation',r.company)+row('Business telephone',r.phone)+
     row('Vehicle registration',r.vehicle)+row('Reason for visit',r.purpose)+row('Next site visit (if known)',r.nextVisit)+
+    (r.teamId?row('Signed in as a team','Team of '+r.teamSize+', signed in by '+r.teamLead+'. Phone and signature are the foreman\'s, for the whole team.'):'')+
     '</table><h2>Biosecurity declaration</h2><table>'+bio+
     '</table><h2>Times</h2><table>'+times+
     '</table><h2>Signed declaration</h2>'+
@@ -729,7 +869,7 @@ function wire(){
       sg.className="sugg show";
       sg.querySelectorAll("button").forEach(function(b){ b.onclick=function(){
         var r=list[+b.dataset.i];
-        f.name=r.name; f.company=r.company||""; f.phone=r.phone||""; f.vehicle=r.vehicle||"";
+        grab(); f.name=r.name; f.company=r.company||""; f.phone=r.phone||""; f.vehicle=r.vehicle||"";
         if(r.purpose && REASONS.some(function(x){return x.v===r.purpose;})) f.purpose=r.purpose; if(isDriver()){ f.avian="yes"; f.poultry="yes"; f.poultrySite="refer to schedule"; f.farmsMode="schedule"; f._auto=true; }
         render(); toast(T("Check your details are right, then tap Next."));
       };});
@@ -747,6 +887,20 @@ function wire(){
       box.querySelectorAll("button").forEach(function(b){ b.onclick=function(){ inp.value=list[+b.dataset.i]; box.className="sugg"; box.innerHTML=""; grab(); }; });
     };
   });
+  var ap=$("addPerson"); if(ap) ap.onclick=function(){ grab(); f.team=f.team||[]; f.team.push(""); var y=window.scrollY; render(); window.scrollTo(0,y); var e=$("i_t"+(f.team.length-1)); if(e) e.focus(); };
+  var lt=$("lastTeam"); if(lt) lt.onclick=function(){ grab(); f.team=cleanTeam().filter(Boolean); var have=[f.name].concat(f.team).map(function(x){return x.toLowerCase();});
+    lastTeamFor(f.name).forEach(function(n){ if(have.indexOf(n.toLowerCase())<0){ f.team.push(n); have.push(n.toLowerCase()); } }); var y=window.scrollY; render(); window.scrollTo(0,y); };
+  document.querySelectorAll("[data-tdel]").forEach(function(b){ b.onclick=function(){ grab(); f.team.splice(+b.dataset.tdel,1); var y=window.scrollY; render(); window.scrollTo(0,y); };});
+  document.querySelectorAll("input.tm").forEach(function(inp){
+    var box=$("sg_t"+inp.dataset.ti);
+    inp.oninput=function(){
+      var list=matches(inp.value);
+      if(!list.length || (list.length===1 && list[0].name.toLowerCase()===inp.value.trim().toLowerCase())){ box.className="sugg"; box.innerHTML=""; return; }
+      box.innerHTML=list.map(function(r,i){return '<button type="button" data-i="'+i+'"><b>'+esc(r.name)+'</b><span>'+esc(r.company||"")+'</span></button>';}).join("");
+      box.className="sugg show";
+      box.querySelectorAll("button").forEach(function(b){ b.onclick=function(){ inp.value=list[+b.dataset.i].name; box.className="sugg"; box.innerHTML=""; grab(); }; });
+    };
+  });
   var back=$("back"); if(back) back.onclick=function(){ grab(); if(step===1){view="home";f={};} else step--; render(); };
   var next=$("next"); if(next) next.onclick=function(){
     grab(); var e=check(); if(e){ toast(T(e)); return; }
@@ -758,7 +912,17 @@ function wire(){
   document.querySelectorAll("[data-out]").forEach(function(b){ b.onclick=function(){
     if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent=T("Tap again"); setTimeout(function(){ if(b.isConnected){b.classList.remove("armed");b.textContent=T("Sign out");} },4000); return; }
     var r=store.records.filter(function(x){return x.id===b.dataset.out;})[0]; if(!r) return;
-    var wasRoOut=store.lang==="ro"; r.out=new Date().toISOString(); r.outAuto=false; r.uploaded=false; save(); uploadRec(r); view="home"; render(); toast(wasRoOut ? (r.name+" a ieșit la "+hm(r.out)) : ("Signed out "+r.name+" at "+hm(r.out)));
+    var lgO=store.lang; r.out=new Date().toISOString(); r.outAuto=false; r.uploaded=false; save(); uploadRec(r);
+    var left=r.teamId?onSite().filter(function(x){return x.teamId===r.teamId;}).length:0;
+    if(!left) view="home"; render();
+    toast(lgO==="ro" ? (r.name+" a ieșit la "+hm(r.out)) : lgO==="ru" ? (r.name+": выход в "+hm(r.out)) : ("Signed out "+r.name+" at "+hm(r.out)));
+  };});
+  document.querySelectorAll("[data-outteam]").forEach(function(b){ b.onclick=function(){
+    if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent=T("Tap again"); setTimeout(function(){ if(b.isConnected){b.classList.remove("armed");b.textContent=T("Sign out whole team");} },4000); return; }
+    var lgO=store.lang, now=new Date().toISOString(), tm=onSite().filter(function(x){return x.teamId===b.dataset.outteam;});
+    tm.forEach(function(r){ r.out=now; r.outAuto=false; r.uploaded=false; }); save(); tm.forEach(function(r){ uploadRec(r); });
+    view="home"; render();
+    toast(lgO==="ro" ? ("Echipa ("+tm.length+") a ieșit la "+hm(now)) : lgO==="ru" ? ("Бригада ("+tm.length+" чел.): выход в "+hm(now)) : ("Signed out team of "+tm.length+" at "+hm(now)));
   };});
   var po=$("pinOk"); if(po){ var pi=$("i_pin"); pi.focus(); pi.onkeydown=function(e){if(e.key==="Enter")po.onclick();};
     po.onclick=function(){ if(pi.value.trim()===store.staffPin){ staffOK=true; view="staff"; render(); } else { pi.value=""; toast("Wrong PIN"); } }; }
@@ -769,7 +933,7 @@ function wire(){
   var su=$("saveUrl"); if(su) su.onclick=function(){ store.uploadUrl=($("upUrl").value||"").trim(); save(); toast(store.uploadUrl?"Saved. Upload is on.":"Saved. Upload is OFF."); flushQueue(true); render(); };
   var sp=$("savePin"); if(sp) sp.onclick=function(){ var v=($("pinSet").value||"").trim(); if(v.length<3){ toast("Use at least 3 digits."); return; } store.staffPin=v; save(); toast("Staff PIN saved."); };
 }
-$("lang").onclick=function(){ grab(); store.lang=store.lang==="ro"?"en":"ro"; save(); var y=window.scrollY; render(); window.scrollTo(0,y); };
+$("lang").onclick=function(){ grab(); store.lang=LANGS[(LANGS.indexOf(store.lang)+1)%LANGS.length]; save(); var y=window.scrollY; render(); window.scrollTo(0,y); };
 
 
 autoOut(); render(); flushQueue(false);
